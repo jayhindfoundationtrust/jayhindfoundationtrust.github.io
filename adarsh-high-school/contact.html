@@ -1,34 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi" class="lang-hi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Us | Adarsh High School</title>
-<meta name="description" content="Address, phone number, email and location of Adarsh High School.">
+<meta name="description" content="Address, phone number, email and location of Adarsh High School, Panwari, Mahoba.">
+<script>try{var q=location.search.match(/[?&]lang=(en|hi)/),l=q?q[1]:localStorage.getItem("site-lang");if(l==="en"||l==="hi"){document.documentElement.className="lang-"+l;document.documentElement.lang=l;if(q)localStorage.setItem("site-lang",l);}}catch(e){}</script>
 <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body data-title-hi="संपर्क करें | आदर्श हाई स्कूल">
+<!-- Every text is written twice: lang="en" (English) and lang="hi" (Hindi). Edit both. -->
 <div id="site-header"></div>
 <main id="main">
 <section class="page-hero"><div class="container">
-  <p class="crumbs"><a href="index.html">Home</a> / Contact</p>
-  <h1>Contact Us</h1>
-  <p>We would be happy to answer your questions. Visit, call or write to us.</p>
+  <p class="crumbs"><a href="index.html"><span lang="en">Home</span><span lang="hi">मुख्य पृष्ठ</span></a> / <span lang="en">Contact Us</span><span lang="hi">संपर्क करें</span></p>
+  <h1><span lang="en">Contact Us</span><span lang="hi">संपर्क करें</span></h1>
+  <p><span lang="en">We would be happy to answer your questions. Visit, call or write to us.</span><span lang="hi">आपके प्रश्नों का उत्तर देकर हमें प्रसन्नता होगी। विद्यालय आएँ, फ़ोन करें या हमें लिखें।</span></p>
 </div></section>
 
 <section class="section"><div class="container split">
   <div class="info-cards">
-    <div class="info-card"><i data-icon="pin"></i><div><h3>Address</h3><p data-site="address"></p></div></div>
-    <div class="info-card"><i data-icon="phone"></i><div><h3>Phone</h3><a data-tel href="#"><span data-site="phone"></span></a></div></div>
-    <div class="info-card"><i data-icon="mail"></i><div><h3>Email</h3><a data-mailto href="#"><span data-site="email"></span></a></div></div>
-    <div class="info-card"><i data-icon="clock"></i><div><h3>Office Hours</h3><p data-site="officeHours"></p></div></div>
+    <div class="info-card"><i data-icon="pin"></i><div><h3><span lang="en">Address</span><span lang="hi">पता</span></h3><p data-site="address"></p></div></div>
+    <div class="info-card"><i data-icon="phone"></i><div><h3><span lang="en">Phone</span><span lang="hi">फ़ोन</span></h3><a data-tel href="#"><span data-site="phone"></span></a></div></div>
+    <div class="info-card"><i data-icon="mail"></i><div><h3><span lang="en">Email</span><span lang="hi">ईमेल</span></h3><a data-mailto href="#"><span data-site="email"></span></a></div></div>
+    <div class="info-card"><i data-icon="clock"></i><div><h3><span lang="en">Office Hours</span><span lang="hi">कार्यालय समय</span></h3><p data-site="officeHours"></p></div></div>
     <p class="btn-row" style="margin-top:.5rem">
-      <a class="btn btn-gold" data-site-href="enquiryFormUrl" href="#">Send an Enquiry</a>
-      <a class="btn btn-outline" data-mailto href="#"><i data-icon="mail"></i>Email Us</a>
+      <a class="btn btn-gold" data-site-href="enquiryFormUrl" href="#"><span lang="en">Send an Enquiry</span><span lang="hi">पूछताछ भेजें</span></a>
+      <a class="btn btn-outline" data-mailto href="#"><i data-icon="mail"></i><span lang="en">Email Us</span><span lang="hi">ईमेल करें</span></a>
     </p>
   </div>
   <div class="map" data-render="map"></div>

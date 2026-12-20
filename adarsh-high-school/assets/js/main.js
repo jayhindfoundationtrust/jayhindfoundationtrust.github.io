@@ -1,5 +1,5 @@
 /* ==================================================================
-   Adarsh High School: site script
+   Adarsh High School: site script (bilingual: Hindi / English)
    You normally do NOT need to edit this file.
    Content lives in assets/js/content.js
    ================================================================== */
@@ -9,7 +9,14 @@
 
   /* ---------- helpers ---------- */
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // bi(en, hi): both languages; CSS shows only the selected one. Arguments are HTML.
+  const bi = (en, hi) => (hi && hi !== en ? `<span lang="en">${en}</span><span lang="hi">${hi}</span>` : en);
+  // L(obj, "title") uses obj.title and obj.title_hi (if present)
+  const L = (o, k) => bi(esc(o && o[k]), o && o[k + "_hi"] ? esc(o[k + "_hi"]) : "");
+  const V = (k) => L(S, k);
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+  const MONTHS_HI_SHORT = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सितं", "अक्टू", "नवं", "दिसं"];
   function parseDate(s) {
     const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s || "").trim());
     if (!m) return null;
@@ -17,13 +24,30 @@
   }
   function fmtDate(s) {
     const p = parseDate(s);
-    return p ? `${p.d} ${MONTHS[p.m - 1]} ${p.y}` : esc(s);
+    return p ? bi(`${p.d} ${MONTHS[p.m - 1]} ${p.y}`, `${p.d} ${MONTHS_HI[p.m - 1]} ${p.y}`) : esc(s);
   }
   const isExternal = (u) => /^https?:\/\//i.test(u || "");
   const linkAttrs = (u) => (isExternal(u) ? ' target="_blank" rel="noopener"' : "");
   const initials = (n) => String(n || "").replace(/\[|\]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "AHS";
   const isPlaceholder = (v) => /\[[^\]]*\]/.test(v || "");
   const tel = (p) => "tel:" + String(p || "").replace(/[^\d+]/g, "");
+
+  /* ---------- language ---------- */
+  const LANG_KEY = "site-lang";
+  const getLang = () => (document.documentElement.classList.contains("lang-en") ? "en" : "hi");
+  const titles = { en: document.title, hi: document.body.dataset.titleHi || document.title };
+  function setLang(l) {
+    const h = document.documentElement;
+    h.classList.remove("lang-en", "lang-hi");
+    h.classList.add("lang-" + l);
+    h.lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* ignore */ }
+    document.title = titles[l];
+    document.querySelectorAll(".lang-switch").forEach((b) => {
+      b.textContent = l === "hi" ? "English" : "हिंदी";
+      b.setAttribute("aria-label", l === "hi" ? "Switch to English" : "हिंदी में देखें");
+    });
+  }
 
   /* ---------- icons (simple line icons) ---------- */
   const P = {
@@ -45,6 +69,8 @@
     download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
+    bed: '<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/>',
+    bus: '<rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 10h16M8 17v3M16 17v3"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -54,53 +80,55 @@
     yt: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>'
   };
   const icon = (n, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
-  window.AHS_ICON = icon;
 
   /* ---------- header ---------- */
   const NAV = [
-    ["index.html", "Home"],
-    ["about.html", "About Us"],
-    ["academics.html", "Academics"],
-    ["admissions.html", "Admissions"],
-    ["faculty.html", "Faculty"],
-    ["notices.html", "Notices"],
-    ["gallery.html", "Gallery"],
-    ["contact.html", "Contact"]
+    ["index.html", "Home", "मुख्य पृष्ठ"],
+    ["about.html", "About Us", "हमारे बारे में"],
+    ["academics.html", "Academics", "शैक्षणिक"],
+    ["admissions.html", "Admissions", "प्रवेश"],
+    ["faculty.html", "Faculty", "शिक्षकगण"],
+    ["notices.html", "Notices", "सूचनाएँ"],
+    ["gallery.html", "Gallery", "गैलरी"],
+    ["contact.html", "Contact", "संपर्क"]
   ];
   const current = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 
   function renderHeader() {
     const el = document.getElementById("site-header");
     if (!el) return;
-    const links = NAV.map(([href, label]) =>
-      `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+    const links = NAV.map(([href, en, hi]) =>
+      `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${bi(en, hi)}</a>`).join("");
     el.innerHTML = `
       <div class="topbar"><div class="container topbar-in">
         <div class="topbar-info">
           <a href="${tel(S.phone)}">${icon("phone")}${esc(S.phone)}</a>
           <a href="mailto:${esc(S.email)}">${icon("mail")}${esc(S.email)}</a>
-          <span class="hide-sm">${icon("clock")}${esc(S.schoolTimings)}</span>
+          <span class="hide-sm">${icon("clock")}${V("schoolTimings")}</span>
         </div>
-        <a class="topbar-trust" href="${esc(S.trustUrl)}">A unit of ${esc(S.trustName)}</a>
+        <a class="topbar-trust" href="${esc(S.trustUrl)}">${bi("A unit of " + esc(S.trustName), esc(S.trustName_hi) + " की एक इकाई")}</a>
       </div></div>
       <header class="site-header"><div class="container header-in">
-        <a class="brand" href="index.html" aria-label="${esc(S.name)} – Home">
+        <a class="brand" href="index.html" aria-label="${esc(S.name)}">
           <img src="assets/images/logo.svg" alt="" width="52" height="62">
-          <span class="brand-text"><strong>${esc(S.name)}</strong><small>${esc(S.board)} · Estd. ${esc(S.established)}</small></span>
+          <span class="brand-text"><strong>${V("name")}</strong><small>${V("board")} · ${bi("Estd.", "स्थापना")} ${esc(S.established)}</small></span>
         </a>
-        <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">${icon("menu")}</button>
         <nav id="main-nav" class="main-nav" aria-label="Main">${links}
-          <a class="btn btn-gold nav-cta" href="admissions.html">Apply Now</a>
+          <a class="btn btn-gold nav-cta" href="admissions.html">${bi("Apply Now", "आवेदन करें")}</a>
         </nav>
+        <div class="header-actions">
+          <button class="lang-switch" type="button"></button>
+          <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">${icon("menu")}</button>
+        </div>
       </div></header>`;
     const btn = el.querySelector(".nav-toggle");
     const nav = el.querySelector(".main-nav");
     btn.addEventListener("click", () => {
       const open = nav.classList.toggle("open");
       btn.setAttribute("aria-expanded", open);
-      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       btn.innerHTML = icon(open ? "close" : "menu");
     });
+    el.querySelector(".lang-switch").addEventListener("click", () => setLang(getLang() === "hi" ? "en" : "hi"));
   }
 
   /* ---------- footer ---------- */
@@ -115,32 +143,33 @@
         <div class="container footer-grid">
           <div class="footer-brand">
             <img src="assets/images/logo.svg" alt="" width="56" height="67">
-            <div><strong>${esc(S.name)}</strong><em>“${esc(S.motto)}”</em></div>
-            <p>${esc(S.classes)} · ${esc(S.medium)} · ${esc(S.board)}</p>
+            <div><strong>${V("name")}</strong><em>“${esc(S.motto)}”</em></div>
+            <p>${V("classes")} · ${V("medium")} · ${V("board")}</p>
             ${soc ? `<div class="social">${soc}</div>` : ""}
           </div>
-          <div><h3>Quick Links</h3><ul>
-            ${NAV.slice(1).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("")}
-            <li><a href="disclosure.html">Mandatory Disclosure</a></li></ul></div>
-          <div><h3>Contact</h3><ul class="contact-lines">
-            <li>${icon("pin")}<span>${esc(S.address)}</span></li>
-            <li>${icon("phone")}<a href="${tel(S.phone)}">${esc(S.phone)}</a>${S.phone2 ? `, <a href="${tel(S.phone2)}">${esc(S.phone2)}</a>` : ""}</li>
+          <div><h3>${bi("Quick Links", "त्वरित लिंक")}</h3><ul>
+            ${NAV.slice(1).map(([h, en, hi]) => `<li><a href="${h}">${bi(en, hi)}</a></li>`).join("")}
+            <li><a href="disclosure.html">${bi("Public Disclosure", "सार्वजनिक प्रकटीकरण")}</a></li></ul></div>
+          <div><h3>${bi("Contact", "संपर्क")}</h3><ul class="contact-lines">
+            <li>${icon("pin")}<span>${V("address")}</span></li>
+            <li>${icon("phone")}<span><a href="${tel(S.phone)}">${esc(S.phone)}</a>${S.phone2 ? `, <a href="${tel(S.phone2)}">${esc(S.phone2)}</a>` : ""}</span></li>
             <li>${icon("mail")}<a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>
-            <li>${icon("clock")}<span>Office: ${esc(S.officeHours)}</span></li></ul></div>
-          <div><h3>Managed by</h3>
-            <p>${esc(S.name)} is run by <a href="${esc(S.trustUrl)}">${esc(S.trustName)}</a>, a charitable trust working for education and community welfare.</p>
-            <a class="btn btn-outline-light btn-sm" href="${esc(S.trustUrl)}">Visit Trust Website</a></div>
+            <li>${icon("clock")}<span>${bi("Office:", "कार्यालय:")} ${V("officeHours")}</span></li></ul></div>
+          <div><h3>${bi("Managed by", "संचालक")}</h3>
+            <p>${bi(`${esc(S.name)} is run by <a href="${esc(S.trustUrl)}">${esc(S.trustName)}</a>, a charitable trust working for education and community welfare.`,
+                    `${esc(S.name_hi)} का संचालन <a href="${esc(S.trustUrl)}">${esc(S.trustName_hi)}</a> द्वारा किया जाता है, जो शिक्षा एवं समाज कल्याण के लिए कार्यरत एक धर्मार्थ ट्रस्ट है।`)}</p>
+            <a class="btn btn-outline-light btn-sm" href="${esc(S.trustUrl)}">${bi("Visit Trust Website", "ट्रस्ट की वेबसाइट देखें")}</a></div>
         </div>
         <div class="footer-bottom"><div class="container">
-          <span>© ${new Date().getFullYear()} ${esc(S.name)}. All rights reserved.</span>
-          <span>A unit of ${esc(S.trustName)}</span>
+          <span>© ${new Date().getFullYear()} ${V("name")}. ${bi("All rights reserved.", "सर्वाधिकार सुरक्षित।")}</span>
+          <span>${bi("A unit of " + esc(S.trustName), esc(S.trustName_hi) + " की एक इकाई")}</span>
         </div></div>
       </footer>`;
   }
 
   /* ---------- fill simple values: <span data-site="phone"></span> ---------- */
   function fillValues() {
-    document.querySelectorAll("[data-site]").forEach((el) => { el.textContent = S[el.dataset.site] ?? ""; });
+    document.querySelectorAll("[data-site]").forEach((el) => { el.innerHTML = V(el.dataset.site); });
     document.querySelectorAll("[data-site-href]").forEach((el) => {
       const u = S[el.dataset.siteHref] || el.dataset.fallback || "";
       if (!u) { el.hidden = true; return; }
@@ -159,23 +188,23 @@
     ticker(el) {
       const items = (S.notices || []).slice(0, 6);
       if (!items.length) { el.remove(); return; }
-      const row = items.map((n) => `<span>${n.link ? `<a href="${esc(n.link)}"${linkAttrs(n.link)}>${esc(n.title)}</a>` : esc(n.title)}</span>`).join("");
+      const row = items.map((n) => `<span>${n.link ? `<a href="${esc(n.link)}"${linkAttrs(n.link)}>${L(n, "title")}</a>` : L(n, "title")}</span>`).join("");
       el.className = "ticker";
-      el.innerHTML = `<div class="container ticker-in"><strong class="ticker-label">${icon("bell")}Latest</strong>
+      el.innerHTML = `<div class="container ticker-in"><strong class="ticker-label">${icon("bell")}${bi("Latest", "नवीनतम")}</strong>
         <div class="ticker-track" aria-live="off"><div class="ticker-move">${row}${row}</div></div>
-        <a class="ticker-all" href="notices.html">All notices</a></div>`;
+        <a class="ticker-all" href="notices.html">${bi("All notices", "सभी सूचनाएँ")}</a></div>`;
     },
     quickinfo(el) {
-      const q = [["book", "Classes", S.classes], ["board", "Board", S.board], ["lang", "Medium", S.medium], ["clock", "School Timings", S.schoolTimings]];
-      el.innerHTML = q.map(([i, l, v]) => `<div class="quick-item">${icon(i)}<div><span>${l}</span><strong>${esc(v)}</strong></div></div>`).join("");
+      const q = [["book", "Classes", "कक्षाएँ", "classes"], ["board", "Board", "बोर्ड", "board"], ["lang", "Medium", "माध्यम", "medium"], ["clock", "School Timings", "विद्यालय समय", "schoolTimings"]];
+      el.innerHTML = q.map(([i, en, hi, k]) => `<div class="quick-item">${icon(i)}<div><span>${bi(en, hi)}</span><strong>${V(k)}</strong></div></div>`).join("");
     },
     notices(el, limit) {
       const items = (S.notices || []).slice().sort((a, b) => (parseDate(b.date)?.t || 0) - (parseDate(a.date)?.t || 0)).slice(0, limit || 999);
-      if (!items.length) { el.innerHTML = '<li class="empty">No notices at the moment.</li>'; return; }
+      if (!items.length) { el.innerHTML = `<li class="empty">${bi("No notices at the moment.", "अभी कोई सूचना नहीं है।")}</li>`; return; }
       el.innerHTML = items.map((n) => {
-        const t = esc(n.title);
+        const t = L(n, "title");
         return `<li><time datetime="${esc(n.date)}">${fmtDate(n.date)}</time>
-          <div>${n.tag ? `<span class="tag">${esc(n.tag)}</span>` : ""}${n.link ? `<a href="${esc(n.link)}"${linkAttrs(n.link)}>${t} ${icon("file", "icon icon-sm")}</a>` : `<span>${t}</span>`}</div></li>`;
+          <div>${n.tag ? `<span class="tag">${L(n, "tag")}</span>` : ""}${n.link ? `<a href="${esc(n.link)}"${linkAttrs(n.link)}>${t} ${icon("file", "icon icon-sm")}</a>` : `<span>${t}</span>`}</div></li>`;
       }).join("");
     },
     events(el, limit) {
@@ -184,52 +213,54 @@
       const upcoming = items.filter((e) => (parseDate(e.date)?.t || 0) >= today.getTime());
       if (upcoming.length) items = upcoming;
       items = items.slice(0, limit || 999);
-      if (!items.length) { el.innerHTML = '<li class="empty">No upcoming events.</li>'; return; }
+      if (!items.length) { el.innerHTML = `<li class="empty">${bi("No upcoming events.", "कोई आगामी कार्यक्रम नहीं।")}</li>`; return; }
       el.innerHTML = items.map((e) => {
         const p = parseDate(e.date);
-        return `<li><div class="date-badge"><strong>${p ? p.d : ""}</strong><span>${p ? MONTHS[p.m - 1] : ""}</span></div>
-          <div><h3>${esc(e.title)}</h3>${e.details ? `<p>${esc(e.details)}</p>` : ""}</div></li>`;
+        return `<li><div class="date-badge"><strong>${p ? p.d : ""}</strong><span>${p ? bi(MONTHS[p.m - 1], MONTHS_HI_SHORT[p.m - 1]) : ""}</span></div>
+          <div><h3>${L(e, "title")}</h3>${e.details ? `<p>${L(e, "details")}</p>` : ""}</div></li>`;
       }).join("");
     },
     stats(el) {
-      el.innerHTML = (S.stats || []).map((s) => `<div class="stat"><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join("");
+      el.innerHTML = (S.stats || []).map((s) => `<div class="stat"><strong>${esc(s.value)}</strong><span>${L(s, "label")}</span></div>`).join("");
     },
     toppers(el) {
       el.innerHTML = (S.toppers || []).map((t) => `
         <article class="topper">
           <div class="avatar avatar-lg">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.name)}" loading="lazy" onerror="this.remove()">` : ""}<span>${initials(t.name)}</span></div>
-          <strong class="score">${esc(t.score)}</strong><h3>${esc(t.name)}</h3><p>${esc(t.detail)}</p>
+          <strong class="score">${esc(t.score)}</strong><h3>${L(t, "name")}</h3><p>${L(t, "detail")}</p>
         </article>`).join("");
     },
     faculty(el) {
       el.innerHTML = (S.faculty || []).map((f) => `
         <article class="person">
           <div class="avatar">${f.photo ? `<img src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy" onerror="this.remove()">` : ""}<span>${initials(f.name)}</span></div>
-          <h3>${esc(f.name)}</h3><p class="role">${esc(f.role)}${f.subject ? ` · ${esc(f.subject)}` : ""}</p>
+          <h3>${L(f, "name")}</h3><p class="role">${L(f, "role")}${f.subject ? ` · ${L(f, "subject")}` : ""}</p>
           ${f.qualification ? `<p class="qual">${esc(f.qualification)}</p>` : ""}
         </article>`).join("");
     },
     gallery(el, limit) {
       el.innerHTML = (S.gallery || []).slice(0, limit || 999).map((g) => {
         const inner = `<div class="album-cover">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${icon("image", "icon album-ph")}</div>
-          <div class="album-body"><h3>${esc(g.title)}</h3><p>${g.date ? fmtDate(g.date) : "&nbsp;"}</p>
-          <span class="album-link">${g.link ? "View photos" : "Photos coming soon"}${g.link ? icon("arrow", "icon icon-sm") : ""}</span></div>`;
+          <div class="album-body"><h3>${L(g, "title")}</h3><p>${g.date ? fmtDate(g.date) : "&nbsp;"}</p>
+          <span class="album-link">${g.link ? bi("View photos", "फोटो देखें") + icon("arrow", "icon icon-sm") : bi("Photos coming soon", "फोटो जल्द ही")}</span></div>`;
         return g.link ? `<a class="album" href="${esc(g.link)}"${linkAttrs(g.link)}>${inner}</a>` : `<div class="album">${inner}</div>`;
       }).join("");
     },
     downloads(el) {
-      el.innerHTML = (S.downloads || []).map((d) => `<li>${icon("file")}<span>${esc(d.title)}</span>${d.link
-        ? `<a class="btn btn-sm btn-navy" href="${esc(d.link)}"${linkAttrs(d.link)}>${icon("download", "icon icon-sm")}Download</a>`
-        : '<span class="soon">Available soon</span>'}</li>`).join("");
+      el.innerHTML = (S.downloads || []).map((d) => `<li>${icon("file")}<span>${L(d, "title")}</span>${d.link
+        ? `<a class="btn btn-sm btn-navy" href="${esc(d.link)}"${linkAttrs(d.link)}>${icon("download", "icon icon-sm")}${bi("Download", "डाउनलोड")}</a>`
+        : `<span class="soon">${bi("Available soon", "जल्द उपलब्ध")}</span>`}</li>`).join("");
     },
     disclosure(el) {
-      el.innerHTML = `<tbody>${(S.disclosure || []).map(([k, v], i) => `<tr><td>${i + 1}</td><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody>`;
+      // each row: [label, label_hi, value, value_hi(optional)]
+      el.innerHTML = `<tbody>${(S.disclosure || []).map(([k, kh, v, vh], i) =>
+        `<tr><td>${i + 1}</td><th scope="row">${bi(esc(k), esc(kh))}</th><td>${bi(esc(v), vh ? esc(vh) : "")}</td></tr>`).join("")}</tbody>`;
     },
     map(el) {
       const q = S.mapQuery || (isPlaceholder(S.address) ? "" : S.address);
       el.innerHTML = q
         ? `<iframe title="School location on Google Maps" src="https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`
-        : `<div class="map-ph">${icon("pin")}<p>The map will appear here once the school address<br>(or <code>mapQuery</code>) is filled in <code>content.js</code>.</p></div>`;
+        : `<div class="map-ph">${icon("pin")}<p>${bi("The map will appear here once the address is filled in.", "पता भरने के बाद यहाँ नक्शा दिखाई देगा।")}</p></div>`;
     }
   };
 
@@ -281,6 +312,10 @@
   renderFooter();
   fillValues();
   renderAll();
+  let stored = null;
+  const q = /[?&]lang=(en|hi)/.exec(location.search);
+  try { stored = q ? q[1] : localStorage.getItem(LANG_KEY); } catch (e) { stored = q ? q[1] : null; }
+  setLang(stored === "en" || stored === "hi" ? stored : (S.defaultLang === "en" ? "en" : "hi"));
   Promise.all([loadSheet(S.noticesSheetCsv, "notices"), loadSheet(S.eventsSheetCsv, "events")])
     .then((r) => { if (r.some(Boolean)) renderAll(); });
 })();

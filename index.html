@@ -1,35 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi" class="lang-hi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jayhind Foundation Trust | Serving society through education and service</title>
-<meta name="description" content="Jayhind Foundation Trust is a charitable trust working for education and community welfare. It runs Adarsh High School.">
+<meta name="description" content="Jayhind Foundation Trust, Mahoba (UP), is a charitable trust registered under 12A and 80G. It runs Adarsh High School, Panwari.">
+<script>try{var q=location.search.match(/[?&]lang=(en|hi)/),l=q?q[1]:localStorage.getItem("site-lang");if(l==="en"||l==="hi"){document.documentElement.className="lang-"+l;document.documentElement.lang=l;if(q)localStorage.setItem("site-lang",l);}}catch(e){}</script>
 <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body data-title-hi="जयहिंद फाउंडेशन ट्रस्ट | शिक्षा और सेवा के माध्यम से समाज निर्माण">
+<!-- Every text is written twice: lang="en" (English) and lang="hi" (Hindi). Edit both. -->
 <div id="site-header"></div>
 <main id="main">
 <!-- HERO: to add a photo, save it as assets/images/hero.jpg -->
 <section class="hero"><div class="container hero-grid">
   <div>
-    <p class="eyebrow">Jayhind Foundation Trust</p>
-    <h1>Building a stronger society through <em class="accent">education</em> and service</h1>
-    <p class="lead">We are a charitable trust committed to quality education, student support and community welfare, so that every child and family has the opportunity to grow.</p>
+    <p class="eyebrow" data-site="name"></p>
+    <h1><span lang="en">Building a stronger society through <em class="accent">education</em> and service</span><span lang="hi"><em class="accent">शिक्षा</em> और सेवा से सशक्त समाज का निर्माण</span></h1>
+    <p lang="en" class="lead">We are a charitable trust committed to quality education, student support and community welfare, so that every child and family has the opportunity to grow.</p>
+    <p lang="hi" class="lead">हम एक धर्मार्थ ट्रस्ट हैं जो गुणवत्तापूर्ण शिक्षा, विद्यार्थियों की सहायता और समाज कल्याण के लिए समर्पित है, ताकि हर बच्चे और हर परिवार को आगे बढ़ने का अवसर मिले।</p>
     <div class="btn-row">
-      <a class="btn btn-green" href="activities.html">Our Activities</a>
-      <a class="btn btn-outline" href="about.html">About the Trust</a>
+      <a class="btn btn-green" href="activities.html"><span lang="en">Our Activities</span><span lang="hi">हमारी गतिविधियाँ</span></a>
+      <a class="btn btn-outline" href="about.html"><span lang="en">About the Trust</span><span lang="hi">ट्रस्ट के बारे में</span></a>
     </div>
   </div>
   <div class="hero-art">
     <div class="ph" data-label="Photo: trust / school activities"><img src="assets/images/hero.jpg" alt="" onerror="this.remove()"></div>
     <a class="hero-badge" href="adarsh-high-school/">
       <img src="assets/images/adarsh-high-school-logo.svg" alt="">
-      <span><strong>Adarsh High School</strong><small>A unit of the trust →</small></span>
+      <span><strong data-site="school.name"></strong><small><span lang="en">A unit of the trust →</span><span lang="hi">ट्रस्ट की एक इकाई →</span></small></span>
     </a>
   </div>
 </div></section>
@@ -39,13 +42,13 @@
   <div class="school-feature">
     <img class="school-crest" src="assets/images/adarsh-high-school-logo.svg" alt="Adarsh High School crest">
     <div>
-      <p class="eyebrow">Our School</p>
+      <p class="eyebrow"><span lang="en">Our School</span><span lang="hi">हमारा विद्यालय</span></p>
       <h2 data-site="school.name"></h2>
       <p class="muted" data-site="school.about"></p>
       <div class="school-facts" data-render="schoolfacts"></div>
       <div class="btn-row">
-        <a class="btn btn-navy" data-site-href="school.url" href="adarsh-high-school/">Visit School Website <i data-icon="arrow" class="icon-sm"></i></a>
-        <a class="btn btn-outline" href="adarsh-high-school/admissions.html">Admissions</a>
+        <a class="btn btn-navy" data-site-href="school.url" href="adarsh-high-school/"><span lang="en">Visit School Website</span><span lang="hi">विद्यालय की वेबसाइट देखें</span> <i data-icon="arrow" class="icon-sm"></i></a>
+        <a class="btn btn-outline" href="adarsh-high-school/admissions.html"><span lang="en">Admissions</span><span lang="hi">प्रवेश</span></a>
       </div>
     </div>
   </div>
@@ -55,20 +58,22 @@
 <section class="section bg-cream"><div class="container split">
   <div class="ph ph-wide" data-label="Photo: community / trustees"><img src="assets/images/about.jpg" alt="" onerror="this.remove()"></div>
   <div>
-    <p class="eyebrow">Who We Are</p>
-    <h2>A trust rooted in service to the community</h2>
+    <p class="eyebrow"><span lang="en">Who We Are</span><span lang="hi">हमारा परिचय</span></p>
+    <h2><span lang="en">A trust rooted in service to the community</span><span lang="hi">समाज सेवा की भावना से जुड़ा ट्रस्ट</span></h2>
     <!-- EDIT: replace with the trust's real introduction -->
-    <p class="muted">Jayhind Foundation Trust was founded with a simple belief: education and compassion can change lives. From running a school to supporting students and families in need, our work is guided by the spirit of service to society and the nation.</p>
-    <a class="btn btn-outline" href="about.html">Read Our Story</a>
+    <p lang="en" class="muted">Jayhind Foundation Trust was founded with a simple belief: education and compassion can change lives. From running a school to supporting students and families in need, our work is guided by the spirit of service to society and the nation.</p>
+    <p lang="hi" class="muted">जयहिंद फाउंडेशन ट्रस्ट की स्थापना इस सरल विश्वास के साथ हुई कि शिक्षा और करुणा जीवन बदल सकती है। विद्यालय संचालन से लेकर ज़रूरतमंद विद्यार्थियों और परिवारों की सहायता तक, हमारा हर कार्य समाज और राष्ट्र सेवा की भावना से प्रेरित है।</p>
+    <a class="btn btn-outline" href="about.html"><span lang="en">Read Our Story</span><span lang="hi">हमारी कहानी पढ़ें</span></a>
+    <div><p class="badge-80g on-light"><i data-icon="check" class="icon-sm"></i><span lang="en">Registered under Sections 12A &amp; 80G of the Income Tax Act</span><span lang="hi">आयकर अधिनियम की धारा 12A एवं 80G के अंतर्गत पंजीकृत</span></p></div>
   </div>
 </div></section>
 
 <!-- ACTIVITIES -->
 <section class="section"><div class="container">
   <div class="section-head center">
-    <p class="eyebrow">What We Do</p>
-    <h2>Our Activities</h2>
-    <p>Education is at the heart of our work, supported by programmes for students, health and community welfare.</p>
+    <p class="eyebrow"><span lang="en">What We Do</span><span lang="hi">हमारा कार्य</span></p>
+    <h2><span lang="en">Our Activities</span><span lang="hi">हमारी गतिविधियाँ</span></h2>
+    <p><span lang="en">Education is at the heart of our work, supported by programmes for students, health and community welfare.</span><span lang="hi">शिक्षा हमारे कार्य का केंद्र है, साथ ही हम विद्यार्थियों, स्वास्थ्य और समाज कल्याण के लिए भी कार्यक्रम चलाते हैं।</span></p>
   </div>
   <div class="activities" data-render="activities"></div>
 </div></section>
@@ -81,18 +86,19 @@
 <!-- GALLERY -->
 <section class="section"><div class="container">
   <div class="section-head center">
-    <p class="eyebrow">Moments</p>
-    <h2>From Our Gallery</h2>
+    <p class="eyebrow"><span lang="en">Moments</span><span lang="hi">यादगार पल</span></p>
+    <h2><span lang="en">From Our Gallery</span><span lang="hi">हमारी गैलरी से</span></h2>
   </div>
   <div class="albums" data-render="gallery" data-limit="3"></div>
-  <p style="text-align:center;margin-top:2rem"><a class="btn btn-outline" href="gallery.html">View Full Gallery</a></p>
+  <p style="text-align:center;margin-top:2rem"><a class="btn btn-outline" href="gallery.html"><span lang="en">View Full Gallery</span><span lang="hi">पूरी गैलरी देखें</span></a></p>
 </div></section>
 
 <!-- SUPPORT CTA -->
 <section class="section" style="padding-top:0"><div class="container">
   <div class="cta">
-    <div><h2>Join us in making a difference</h2><p>Support a child's education, sponsor a programme or volunteer your time.</p></div>
-    <div class="btn-row"><a class="btn btn-saffron" href="contact.html#support">Support Us</a><a class="btn btn-ghost" href="contact.html">Get in Touch</a></div>
+    <div><h2><span lang="en">Join us in making a difference</span><span lang="hi">बदलाव लाने में हमारा साथ दें</span></h2>
+      <p><span lang="en">Support a child's education, sponsor a programme or volunteer your time. Donations are eligible for 80G tax deduction.</span><span lang="hi">किसी बच्चे की शिक्षा में सहयोग करें, किसी कार्यक्रम को प्रायोजित करें या अपना समय दें। दान पर 80G के अंतर्गत कर कटौती उपलब्ध है।</span></p></div>
+    <div class="btn-row"><a class="btn btn-saffron" href="contact.html#support"><span lang="en">Support Us</span><span lang="hi">सहयोग करें</span></a><a class="btn btn-ghost" href="contact.html"><span lang="en">Get in Touch</span><span lang="hi">संपर्क करें</span></a></div>
   </div>
 </div></section>
 </main>

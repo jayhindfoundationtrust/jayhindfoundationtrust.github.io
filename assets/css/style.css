@@ -15,9 +15,21 @@
   --line: #e6e1d6;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(20, 54, 40, .05), 0 10px 28px rgba(20, 54, 40, .08);
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --sans: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif: "Fraunces", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
+  --sans: "DM Sans", "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
+
+/* ---------- bilingual: show only the selected language ---------- */
+.lang-hi body [lang="en"], .lang-en body [lang="hi"] { display: none !important; }
+.lang-hi body { line-height: 1.8; }
+.lang-hi .eyebrow, .lang-hi .site-footer h3, .lang-hi .school-facts span, .lang-hi .reg-grid span, .lang-hi .info h3 { letter-spacing: 0; }
+.lang-hi h1 { line-height: 1.35; }
+.lang-switch { font: 700 .9rem/1 var(--sans); color: var(--green); background: var(--cream); border: 1px solid var(--line); border-radius: 99px; padding: .6rem 1rem; cursor: pointer; white-space: nowrap; }
+.lang-switch:hover { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+.header-actions { display: flex; align-items: center; gap: .5rem; }
+.badge-80g { display: inline-flex; align-items: center; gap: .45rem; font-size: .88rem; color: var(--saffron-2); margin: .6rem 0 0; }
+.badge-80g.on-light { color: var(--green-2); font-weight: 500; background: #edf5f0; border-radius: 10px; padding: .6rem .9rem; margin-top: 1rem; }
+.badge-80g .icon { flex: none; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -62,8 +74,8 @@ code { background: var(--cream); padding: .1em .35em; border-radius: 4px; font-s
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-text strong { font-family: var(--serif); font-size: 1.3rem; color: var(--green-3); font-weight: 700; }
 .brand-text small { color: var(--muted); font-size: .8rem; }
-.main-nav { display: flex; align-items: center; gap: .2rem; }
-.main-nav > a:not(.btn), .has-sub > a { color: var(--ink); text-decoration: none; font-weight: 500; padding: .5rem .8rem; border-radius: 99px; display: inline-flex; align-items: center; gap: .25rem; }
+.main-nav { display: flex; align-items: center; gap: .1rem; margin-left: auto; }
+.main-nav > a:not(.btn), .has-sub > a { color: var(--ink); text-decoration: none; font-weight: 500; padding: .5rem .75rem; border-radius: 99px; display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
 .main-nav > a:not(.btn):hover, .has-sub > a:hover { background: var(--cream); color: var(--green); }
 .main-nav a[aria-current="page"] { color: var(--green); font-weight: 700; background: var(--cream); }
 .nav-cta { margin-left: .6rem; }
@@ -115,7 +127,7 @@ code { background: var(--cream); padding: .1em .35em; border-radius: 4px; font-s
 .school-feature .eyebrow { color: #b0841f; }
 .school-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.4rem 0 1.8rem; }
 .school-facts div { background: #f4f6fa; border-radius: 10px; padding: .7rem .9rem; }
-.school-facts span { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #5a6476; }
+.school-facts > div > span { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #5a6476; }
 .school-facts strong { color: #0f2c52; font-size: .98rem; }
 .btn-navy { background: #0f2c52; color: #fff; }
 .btn-navy:hover { background: #173d6e; color: #fff; }
@@ -158,7 +170,7 @@ a.activity:hover { transform: translateY(-4px); box-shadow: var(--shadow); borde
 /* registration grid */
 .reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
 .reg-grid div { background: #fff; border: 1px dashed #cfc6b3; border-radius: 12px; padding: 1rem 1.1rem; }
-.reg-grid span { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.reg-grid > div > span { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .reg-grid strong { color: var(--green-3); }
 
 /* gallery */

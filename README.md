@@ -11,6 +11,8 @@ The trust website links to the school website (home page, the **Activities** men
 
 **Cost: ₹0 a year.** The code lives in a **private** GitHub repository and is published free through **Cloudflare Pages**. A domain name such as `jayhindtrust.in` is optional (about ₹600–1,000 a year).
 
+**Languages:** both websites are fully **bilingual: Hindi (default) and English**. Visitors switch with the **"English / हिंदी"** button in the header. See section 2A.
+
 **Technology:** plain **HTML, CSS and JavaScript**. There is no Node.js, Django, database or server to maintain, so nothing to install, update or pay for. Free hosts like Cloudflare Pages serve these files directly.
 
 ---
@@ -39,12 +41,12 @@ jayhind-foundation-website/
     ├── notices.html      School: Notices, events, downloads
     ├── gallery.html      School: Photo albums
     ├── contact.html      School: Address, phone, map
-    ├── disclosure.html   School: Mandatory public disclosure
+    ├── disclosure.html   School: Public disclosure (recognition, UDISE, etc.)
     └── assets/
         ├── css/style.css School: colours & design
         ├── js/content.js ★ School: ALL editable details (notices, teachers, toppers…)
         ├── js/main.js    School: site engine (don't need to edit)
-        └── images/       School: logo.svg, photos
+        └── images/       School: logo.svg (+ logo-1000.png / logo-300.png for print & WhatsApp), photos
 ```
 
 **Rule of thumb:** for most changes you only edit the two `content.js` files (marked ★).
@@ -62,6 +64,32 @@ jayhind-foundation-website/
 > ⚠️ In `content.js`, only change text **inside the quotes** `"..."`. Keep every comma `,`, bracket `[ ] { }` and quote mark. If the page suddenly shows blank sections after an edit, a comma or quote is probably missing. Undo it from the file's **History** on GitHub.
 >
 > Inside a text, use the curly apostrophe `’` or write `\"` for quotes, e.g. `"Principal’s message"`.
+
+---
+
+## 2A. Hindi & English (bilingual)
+
+**In `content.js`:** most items have two versions. The Hindi one ends in `_hi`:
+```js
+{ date: "2027-01-05", title: "School reopens", title_hi: "विद्यालय पुनः प्रारंभ", link: "", tag: "Notice", tag_hi: "सूचना" },
+```
+If you leave out the `_hi` version, the English text is shown in both languages.
+
+**In the `.html` pages:** every text is written twice, next to each other:
+```html
+<span lang="en">Our Activities</span><span lang="hi">हमारी गतिविधियाँ</span>
+<p lang="en">English paragraph…</p>
+<p lang="hi">हिंदी अनुच्छेद…</p>
+```
+Always change **both**. The website shows only the selected language.
+
+**Default language:** `defaultLang: "hi"` at the top of each `content.js`. Change it to `"en"` to make English the default.
+Visitors' choice is remembered, and it carries over between the trust and school sites.
+
+**Link in a fixed language:** add `?lang=en` or `?lang=hi` to any address, e.g.
+`https://<project-name>.pages.dev/adarsh-high-school/?lang=en`. This is useful for WhatsApp messages.
+
+**Typing Hindi:** use Google Input Tools / the Gboard Hindi keyboard, or type in Google Translate and copy.
 
 ---
 
@@ -125,6 +153,9 @@ To upload on GitHub: open the folder → **Add file** → **Upload files** → d
    - name it `logo.png` and in `assets/js/main.js` change both `assets/images/logo.svg` to `assets/images/logo.png`, and in every trust `.html` file change the `<link rel="icon" ...>` line the same way.
 
 ### School logo
+For printing (letterheads, ID cards, banners) or WhatsApp, use the PNG versions with a transparent background:
+`adarsh-high-school/assets/images/logo-1000.png` (large) and `logo-300.png` (small).
+
 The school crest (`adarsh-high-school/assets/images/logo.svg`) was designed for this website: a shield with a lamp of knowledge (diya), an open book and the initials **AHS**. Colours are navy and gold. A copy is also in `assets/images/adarsh-high-school-logo.svg` for the trust site. If you change the school logo, replace **both** files.
 
 ### Change page text (history, principal's message, etc.)
@@ -237,17 +268,22 @@ Search for `[` in the two `content.js` files and in the `.html` files to find ev
 
 **Trust** (`assets/js/content.js`)
 - [ ] Year founded, founder's name
-- [ ] Phone, address (the map appears automatically once the address is filled in)
+- [ ] Phone, full address (Mahoba district assumed; please confirm). The map appears automatically once the address is filled in
 - [ ] Trustees' names, roles and photos
 - [ ] Registration no., PAN, 12A, 80G, NGO Darpan ID (or remove rows)
-- [ ] Donation details (UPI / bank), or leave empty to show "contact us"
+- [ ] Bank / UPI details are intentionally **not shown** (decision: share privately on request)
 - [ ] Other activities (the 3 examples are marked `[Example]`)
 - [ ] Numbers in `stats`
 - [ ] Trust logo scan (section 3)
-- [ ] History text in `about.html` and `index.html`
+- [ ] History text in `about.html` and `index.html` (English **and** Hindi)
+- [ ] Registration numbers for 12A and 80G (registered: yes)
 
 **School** (`adarsh-high-school/assets/js/content.js`)
-- [ ] Board, affiliation no., UDISE code, year established, medium, classes
+- [ ] Year established, recognition (मान्यता) no., UP Board school code, UDISE+ code
+- [ ] Confirm classes (currently "Class 1 to 10")
+- [ ] Exact village & PIN in the address (Block Panwari, District Mahoba is filled in); exact `mapQuery`
+- [ ] School timings (summer / winter if different)
+- [ ] Hostel details (boys / girls, warden, meals) and transport routes (`about.html`, section "Hostel & Transport")
 - [ ] Principal's name and photo, principal's message (`about.html`)
 - [ ] School phone, email, address
 - [ ] Real notices and events (remove the "(sample notice)" ones)
@@ -256,7 +292,7 @@ Search for `[` in the two `content.js` files and in the `.html` files to find ev
 - [ ] Admission Google Form link
 - [ ] Age eligibility and FAQ answers (`admissions.html`), subjects (`academics.html`)
 - [ ] Facilities list (`about.html`): keep only those that exist
-- [ ] Mandatory disclosure table
+- [ ] Public disclosure table
 
 ---
 
