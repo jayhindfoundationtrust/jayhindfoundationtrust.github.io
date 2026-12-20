@@ -12,7 +12,7 @@
    You do not need to change anything in this file.
    ===================================================================== */
 
-var APP_VERSION = '1.1'; // shown by ?action=ping: check that both deployments run the newest version
+var APP_VERSION = '1.2'; // shown by ?action=ping: check that both deployments run the newest version
 var TZ = 'Asia/Kolkata';
 
 /* ---------- Sheet layouts (first row = these column keys) ---------- */
@@ -79,14 +79,14 @@ function setup() {
   if (!ss) throw new Error('Open this script from the Google Sheet (Extensions → Apps Script) and run again.');
   var props = PropertiesService.getScriptProperties();
   props.setProperty('SSID', ss.getId());
-  _ss = ss; _cache = {}; // use this one spreadsheet object everywhere during setup
+  resetCaches_(); forgetSettings_(); _ss = ss; // use this one spreadsheet object everywhere during setup
   props.setProperty('OWNER', Session.getEffectiveUser().getEmail().toLowerCase());
 
   Object.keys(SHEETS).forEach(function (name) { ensureSheet_(ss, name, SHEETS[name]); });
 
   // remove the default empty "Sheet1" (done early, before anything else reads the sheets)
   var s1 = ss.getSheetByName('Sheet1');
-  if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) { ss.deleteSheet(s1); SpreadsheetApp.flush(); }
+  if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) { ss.deleteSheet(s1); SpreadsheetApp.flush(); _sheets = {}; }
 
   // default settings (only adds missing keys)
   var settings = readRows_('Settings');
@@ -110,7 +110,7 @@ function setup() {
   if (!getSetting_('admissionFormId')) createAdmissionForm_();
   upgradeAdmissionForm_(); // adds the email + verification-number questions (email OTP)
 
-  _ss = null; _cache = {}; // re-read after the form added its responses tab
+  resetCaches_(); forgetSettings_(); // re-read after the form added its responses tab
   bumpVersion_();
   Logger.log('Setup complete. Admission form: ' + getSetting_('admissionFormUrl'));
   return 'OK';
@@ -130,6 +130,7 @@ function ensureSheet_(ss, name, cols) {
     });
   }
   sh.getRange(1, 1, sh.getMaxRows(), Math.max(sh.getLastColumn(), cols.length)).setNumberFormat('@'); // keep everything as plain text
+  delete _heads[name]; delete _sheets[name];
   return sh;
 }
 
@@ -192,18 +193,26 @@ function requireOwner_() { if (currentEmail_() !== ownerEmail_()) throw new Erro
 /* =====================================================================
    SHEET HELPERS
    ===================================================================== */
-var _ss = null, _cache = {};
+var _ss = null, _cache = {}, _sheets = {}, _heads = {}, _settingsFromCache = false;
 function ss_() {
   if (_ss) return _ss;
+  var active = null;
+  try { active = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { /* not available */ }
   var id = PropertiesService.getScriptProperties().getProperty('SSID');
-  _ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  _ss = active && (!id || active.getId() === id) ? active : (id ? SpreadsheetApp.openById(id) : active);
   return _ss;
 }
 function sheet_(name) {
+  if (_sheets[name]) return _sheets[name];
   var sh = ss_().getSheetByName(name);
   if (!sh) throw new Error('Sheet "' + name + '" is missing. Run setup() again.');
-  return sh;
+  return (_sheets[name] = sh);
 }
+function resetCaches_() { _ss = null; _cache = {}; _sheets = {}; _heads = {}; }
+/* Settings are read on every action (admin check), so they are also kept in
+   Google's fast cache for 5 minutes and refreshed whenever they change. */
+var SETTINGS_CACHE = 'settings_rows_v1';
+function forgetSettings_() { try { CacheService.getScriptCache().remove(SETTINGS_CACHE); } catch (e) { /* ignore */ } }
 function cellStr_(v, key) {
   if (v instanceof Date) {
     if (/^(feeFrom|feeTo|sessionStart|sessionEnd)$/.test(key || '')) return Utilities.formatDate(v, TZ, 'yyyy-MM');
@@ -213,33 +222,49 @@ function cellStr_(v, key) {
 }
 function readRows_(name) {
   if (_cache[name]) return _cache[name];
+  if (name === 'Settings') {
+    try { var hit = CacheService.getScriptCache().get(SETTINGS_CACHE); if (hit) { _settingsFromCache = true; return (_cache.Settings = JSON.parse(hit)); } } catch (e) { /* ignore */ }
+    _settingsFromCache = false;
+  }
   var sh = sheet_(name);
   var last = sh.getLastRow(), cols = sh.getLastColumn();
   if (last < 2 || cols < 1) return (_cache[name] = []);
   var vals = sh.getRange(1, 1, last, cols).getValues();
   var head = vals[0].map(String);
+  _heads[name] = head;
   var out = [];
   for (var i = 1; i < vals.length; i++) {
     var o = {}, empty = true;
     for (var j = 0; j < head.length; j++) { if (!head[j]) continue; o[head[j]] = cellStr_(vals[i][j], head[j]); if (o[head[j]] !== '') empty = false; }
     if (!empty) { o._row = i + 1; out.push(o); }
   }
+  if (name === 'Settings') { try { CacheService.getScriptCache().put(SETTINGS_CACHE, JSON.stringify(out), 300); } catch (e) { /* ignore */ } }
   return (_cache[name] = out);
 }
-function headers_(name) { var sh = sheet_(name); return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String); }
+function headers_(name) {
+  if (_heads[name]) return _heads[name];
+  var sh = sheet_(name);
+  return (_heads[name] = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String));
+}
+function changed_(name) { delete _cache[name]; if (name === 'Settings') forgetSettings_(); }
 function rowArray_(name, obj) { return headers_(name).map(function (h) { return obj[h] === undefined || obj[h] === null ? '' : String(obj[h]); }); }
 function appendRow_(name, obj) {
   var sh = sheet_(name);
   var row = rowArray_(name, obj);
   var r = sh.getLastRow() + 1;
-  sh.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row]);
-  delete _cache[name];
+  var max = sh.getMaxRows();
+  if (r > max) { // sheet is full: add 500 empty plain-text rows
+    sh.insertRowsAfter(max, 500);
+    sh.getRange(max + 1, 1, 500, Math.max(sh.getMaxColumns(), row.length)).setNumberFormat('@');
+  }
+  sh.getRange(r, 1, 1, row.length).setValues([row]); // rows are already plain text (set in setup)
+  changed_(name);
 }
 function updateRow_(name, rowNo, obj) {
   var sh = sheet_(name);
   var row = rowArray_(name, obj);
-  sh.getRange(rowNo, 1, 1, row.length).setNumberFormat('@').setValues([row]);
-  delete _cache[name];
+  sh.getRange(rowNo, 1, 1, row.length).setValues([row]);
+  changed_(name);
 }
 function findRow_(name, key, value) {
   var rows = readRows_(name);
@@ -247,7 +272,9 @@ function findRow_(name, key, value) {
   return null;
 }
 function getSetting_(key) { var r = findRow_('Settings', 'key', key); return r ? r.value : ''; }
+function freshSettings_() { if (_settingsFromCache) { delete _cache.Settings; forgetSettings_(); _settingsFromCache = false; } }
 function setSetting_(key, value) {
+  freshSettings_(); // always write using the real sheet, never the fast cache
   var r = findRow_('Settings', 'key', key);
   if (r) { r.value = String(value); updateRow_('Settings', r._row, r); }
   else appendRow_('Settings', { key: key, value: String(value), note: '' });
@@ -481,7 +508,8 @@ function apiBootstrap() {
     me: currentEmail_(), owner: ownerEmail_(), isOwner: currentEmail_() === ownerEmail_(),
     admins: adminList_(), settings: s, lists: lists, feeHeads: FEE_HEADS,
     spreadsheetUrl: ss_().getUrl(), folderUrl: s.folderId ? 'https://drive.google.com/drive/folders/' + s.folderId : '',
-    today: today_(), version: APP_VERSION
+    today: today_(), version: APP_VERSION,
+    dash: (function () { try { return apiDashboard(); } catch (e) { return null; } })()
   };
 }
 
@@ -647,6 +675,7 @@ function slug_(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, 
 
 /* ---------- student IDs & receipt numbers (never reused) ---------- */
 function nextStudentId_() {
+  freshSettings_();
   var n = (Number(getSetting_('lastStudentNo')) || 0) + 1;
   setSetting_('lastStudentNo', n);
   var prefix = getSetting_('studentIdPrefix') || 'AHS';
@@ -656,6 +685,7 @@ function nextStudentId_() {
   return id;
 }
 function nextReceiptNo_() {
+  freshSettings_();
   var n = (Number(getSetting_('lastReceiptNo')) || 0) + 1;
   setSetting_('lastReceiptNo', n);
   return 'R-' + Utilities.formatDate(new Date(), TZ, 'yyyy') + '-' + ('0000' + n).slice(-5);
@@ -820,7 +850,7 @@ function createAdmissionForm_() {
   setSetting_('admissionFormUrl', form.getPublishedUrl());
   setSetting_('admissionFormEditUrl', form.getEditUrl());
   SpreadsheetApp.flush();
-  _ss = null; _cache = {};
+  resetCaches_();
   // rename the responses tab
   ss_().getSheets().forEach(function (sh) {
     try { if (sh.getFormUrl() && sh.getFormUrl().indexOf(form.getId()) >= 0) sh.setName('Admission Requests'); } catch (e) { /* ignore */ }

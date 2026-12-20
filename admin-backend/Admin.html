@@ -440,7 +440,8 @@ function viewDashboard() {
     '<a class="btn" target="_blank" href="' + esc(D.spreadsheetUrl) + '">📊 Data sheet (Google Sheets)</a>' +
     (D.folderUrl ? '<a class="btn" target="_blank" href="' + esc(D.folderUrl) + '">📁 Files (Google Drive)</a>' : '') + '</div>' +
     '<p class="muted" style="margin:8px 0 0">Changes appear on the website within about 5 minutes. / बदलाव लगभग 5 मिनट में वेबसाइट पर दिखते हैं।</p></div>';
-  run('apiDashboard').then(function (s) {
+  var first = D.dash; D.dash = null; // numbers that came with the first load: no extra wait
+  (first ? Promise.resolve(first) : run('apiDashboard')).then(function (s) {
     var items = [[s.students, 'Active students / सक्रिय विद्यार्थी'], [s.hostel, 'Hostel students / छात्रावास'], [s.transport, 'Transport students / वाहन'],
       [money(s.collected), 'Collected this session (' + esc(s.session) + ') / इस सत्र में प्राप्त'], [money(s.thisMonth), 'Collected this month / इस माह'],
       [money(s.outstanding), 'Pending fees / बकाया शुल्क'], [s.requests, 'New admission requests / नए आवेदन'], [s.notices, 'Notices / सूचनाएँ']];
@@ -505,16 +506,18 @@ function openAlbum(id) {
   }; });
   $('#up').onchange = function () {
     var files = Array.prototype.slice.call(this.files); if (!files.length) return;
-    var done = 0, bar = $('#upp'); bar.style.display = 'block';
-    var next = function () {
-      if (!files.length) { $('#ups').textContent = '✅ ' + done + ' photo(s) uploaded'; toast('Photos uploaded ✓'); openAlbum(id); return; }
-      var f = files.shift();
-      $('#ups').textContent = 'Uploading ' + (done + 1) + '… / अपलोड हो रहा है';
+    var total = files.length, done = 0, active = 0, bar = $('#upp'); bar.style.display = 'block';
+    var finish = function () { $('#ups').textContent = '✅ ' + done + ' / ' + total + ' photo(s) uploaded'; toast('Photos uploaded ✓'); openAlbum(id); };
+    var next = function () { // 3 photos upload at the same time
+      if (!files.length) { if (!active) finish(); return; }
+      var f = files.shift(); active++;
+      $('#ups').textContent = 'Uploading… ' + done + ' / ' + total + ' / अपलोड हो रहा है';
       resizeImage(f, 1600, 0.8).then(function (b) { return run('apiUploadPhoto', id, b.name, b.mime, b.data); })
-        .then(function (p) { L('Photos').push(p); done++; $('i', bar).style.width = Math.round(100 * done / (done + files.length)) + '%'; next(); })
-        .catch(function (e) { fail(e); next(); });
+        .then(function (p) { L('Photos').push(p); done++; })
+        .catch(function (e) { fail(e); })
+        .then(function () { active--; $('i', bar).style.width = Math.round(100 * (total - files.length - active) / total) + '%'; next(); });
     };
-    next();
+    next(); next(); next();
   };
 }
 
