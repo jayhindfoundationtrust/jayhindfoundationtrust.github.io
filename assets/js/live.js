@@ -162,7 +162,7 @@
       return;
     }
     const emb = u.replace(/\/viewform.*$/, "/viewform") + (/\/viewform$/.test(u.replace(/\/viewform.*$/, "/viewform")) ? "?embedded=true" : "");
-    el.innerHTML = `<div class="form-frame"><iframe src="${esc(emb)}" title="Admission form" loading="lazy">Loading…</iframe></div>
+    el.innerHTML = `<div class="form-frame"><iframe src="${esc(emb)}" title="Admission form">Loading…</iframe></div>
       <p class="form-alt">${bi("Form not loading?", "फ़ॉर्म नहीं खुल रहा?")} <a href="${esc(u)}" target="_blank" rel="noopener">${bi("Open the form in a new tab", "फ़ॉर्म नए टैब में खोलें")}</a></p>`;
   };
 
