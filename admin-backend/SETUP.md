@@ -57,6 +57,15 @@ The code is published twice: once for the **website** (read-only data), once for
 4. **Who has access: Anyone with Google account**
 5. **Deploy** → copy the URL. This is the **adminUrl**. **Bookmark it**: this is where staff log in.
 
+> ⚠️ **You must end up with TWO DIFFERENT links.** 4a ("Anyone", execute as Me) is for the website.
+> 4b ("Anyone with Google account", user accessing) is for staff login.
+> If you put the 4b link in `apiUrl`, the website cannot read anything: no fees, no admission form,
+> and "My Fee Status" says *Could not connect*.
+>
+> **10-second test:** open the 4a link with `?action=ping` added at the end, in an **Incognito** window
+> (`https://script.google.com/macros/s/…/exec?action=ping`). It must show `{"ok":true,"version":"1.0"}`.
+> If it shows a Google sign-in page instead, that deployment is the wrong kind: redo 4a.
+
 ## Step 5: Connect the website
 
 On GitHub open `assets/js/config.js` → ✏️ Edit → paste the two links:
@@ -82,6 +91,34 @@ Open the Admin Panel link (4b), sign in with the trust account, and:
    (The first time, they also see "Google hasn't verified this app" → Advanced → Go to… → Allow.)
 
 Done ✅
+
+---
+
+## Try everything with demo data (optional, recommended)
+
+1. In Apps Script choose **loadDemoData** in the drop-down → **Run**.
+   It adds sample notices, an event, an exam date sheet, a download, a section/page, an empty album,
+   a transport route, 2 demo students with payments, and sample class fees (only if your fees are still all 0).
+   Everything is marked **[DEMO]** / **DEMO-**. It does **not** use up real student IDs or receipt numbers.
+2. Wait about 5 minutes (or open the website in a new Incognito window), then test:
+
+| Test | Where | Expected |
+|---|---|---|
+| Notices, events | School home + *Notices* page | "[DEMO] …" notices and event |
+| Exam date sheet | *Notices* page → bottom | Table; choose *Class 9* → only Maths + Drawing |
+| Custom section + page | School and trust home page; footer link "[DEMO] Scholarship Scheme" | Section with bullets and button |
+| Fee table + calculator | *Fees* page | Class-wise table; change class / hostel / route / months → total changes |
+| **My Fee Status** | *Fees* page | ID **DEMO-0001** + DOB **14-05-2012** → balance, month-wise status. **DEMO-0002** + **20-08-2016** → with transport |
+| Wrong ID | *Fees* page | "No student found…" (5 wrong tries → locked 15 min) |
+| Admission form | *Admissions* page → *Apply Online* | Google Form; choose a class → class questions → student details |
+| Admission request | Submit the form once, then Admin Panel → *Admission Requests* | Your entry → **Add as student** → you get a real ID (AHS-…) |
+| Payment + receipt | Admin Panel → *Fee Payments → Record payment* → DEMO-0002 | Receipt opens for printing; website balance goes down |
+| Photos | Admin Panel → *Photo Gallery* → "[DEMO] Sample Album" → upload 2–3 photos | Website gallery → click album → photo viewer |
+| Notice with PDF | Admin Panel → *Notice Board → Add new* → attach a PDF | Website notice has a file icon; click opens the PDF |
+
+3. When done: run **removeDemoData** → all DEMO items are deleted.
+   Delete your test admission form response directly in the sheet tab *Admission Requests* (and the test student,
+   if you created one, will stay with its ID; set its status to *Left*).
 
 ---
 

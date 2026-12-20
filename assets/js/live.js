@@ -273,7 +273,8 @@
             <p><button class="btn btn-sm btn-outline" type="button" onclick="window.print()">${icon("download", "icon icon-sm")}${bi("Print / Save", "प्रिंट / सेव करें")}</button></p>`;
         }
       } catch (err) {
-        out.innerHTML = `<p class="live-empty error">${bi("Could not connect. Please check your internet and try again.", "कनेक्ट नहीं हो सका। इंटरनेट जाँच कर पुनः प्रयास करें।")}</p>`;
+        console.warn("Fee check failed. apiUrl in assets/js/config.js must be the 'Website data' deployment (Execute as: Me, Who has access: Anyone).", err);
+        out.innerHTML = `<p class="live-empty error">${bi("Could not connect to the school server. Please try again later or contact the school office.", "विद्यालय सर्वर से कनेक्ट नहीं हो सका। कृपया बाद में प्रयास करें या विद्यालय कार्यालय से संपर्क करें।")}</p>`;
       }
       btn.disabled = false;
     });

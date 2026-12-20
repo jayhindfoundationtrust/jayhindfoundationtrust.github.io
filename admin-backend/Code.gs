@@ -865,3 +865,73 @@ function apiAdmissions() {
   }
   return out;
 }
+
+/* =====================================================================
+   DEMO DATA: to test every feature, then remove it again.
+   Run loadDemoData() from the Apps Script editor (choose it next to ▶ Run).
+   Everything it adds is marked DEMO. Run removeDemoData() to delete it.
+   Demo students use IDs DEMO-0001 / DEMO-0002, so real student IDs
+   (AHS-…) and receipt numbers are NOT used up.
+   ===================================================================== */
+function loadDemoData() {
+  var ss = ss_(); _cache = {};
+  var s = settingsObj_();
+  var today = today_();
+  var y = Number(today.slice(0, 4));
+  var d = function (offsetDays) { var t = new Date(); t.setDate(t.getDate() + offsetDays); return Utilities.formatDate(t, TZ, 'yyyy-MM-dd'); };
+  withLock_(function () {
+    appendRow_('Notices', { id: 'DEMO-N1', date: today, title: '[DEMO] Half-yearly exam date sheet released', title_hi: '[डेमो] अर्धवार्षिक परीक्षा कार्यक्रम जारी', tag: 'Exam', tag_hi: 'परीक्षा', link: '', fileId: '', site: 'school', visible: 'Yes', createdOn: now_() });
+    appendRow_('Notices', { id: 'DEMO-N2', date: d(-3), title: '[DEMO] Winter vacation notice', title_hi: '[डेमो] शीतकालीन अवकाश सूचना', tag: 'Holiday', tag_hi: 'अवकाश', link: '', fileId: '', site: 'both', visible: 'Yes', createdOn: now_() });
+    appendRow_('Events', { id: 'DEMO-E1', date: d(20), title: '[DEMO] Annual sports day', title_hi: '[डेमो] वार्षिक खेलकूद दिवस', details: 'On the school ground at 9 AM', details_hi: 'विद्यालय मैदान में प्रातः 9 बजे', site: 'both', visible: 'Yes' });
+    [['10', 10, 'Hindi', 'हिंदी'], ['9', 10, 'Mathematics', 'गणित'], ['10', 11, 'Science', 'विज्ञान'], ['All', 12, 'Drawing', 'चित्रकला']].forEach(function (r, i) {
+      appendRow_('Exams', { id: 'DEMO-X' + i, exam: '[DEMO] Half-Yearly Exam', exam_hi: '[डेमो] अर्धवार्षिक परीक्षा', 'class': r[0], date: d(r[1]), subject: r[2], subject_hi: r[3], time: '8:00 – 11:00 AM', visible: 'Yes' });
+    });
+    appendRow_('Downloads', { id: 'DEMO-D1', date: today, title: '[DEMO] School logo (sample file)', title_hi: '[डेमो] विद्यालय लोगो (नमूना फ़ाइल)', category: 'Other', link: 'https://jayhindfoundationtrust.github.io/adarsh-high-school/assets/images/logo-1000.png', fileId: '', site: 'school', visible: 'Yes' });
+    appendRow_('Sections', { id: 'DEMO-S1', title: '[DEMO] Scholarship Scheme', title_hi: '[डेमो] छात्रवृत्ति योजना', body: 'This is a sample section made in the Admin Panel.\n\n- Shows on the home page\n- Also has its own page (link in the footer)', body_hi: 'यह एडमिन पैनल से बनाया गया नमूना अनुभाग है।\n\n- मुख्य पृष्ठ पर दिखता है\n- इसका अलग पेज भी है (फ़ुटर में लिंक)', imageId: '', buttonText: 'Contact us', buttonText_hi: 'संपर्क करें', buttonLink: 'contact.html', placement: 'both', site: 'both', order: '1', visible: 'Yes', slug: 'demo-scholarship' });
+    var folder = subFolder_(subFolder_(rootFolder_(), 'Gallery'), '[DEMO] Sample Album – DEMO-A1');
+    appendRow_('Albums', { id: 'DEMO-A1', title: '[DEMO] Sample Album (upload photos here)', title_hi: '[डेमो] नमूना एल्बम', date: today, site: 'both', folderId: folder.getId(), coverId: '', visible: 'Yes', order: '1' });
+
+    // fees: only if not filled yet (all tuition = 0)
+    var fs = readRows_('FeeStructure');
+    if (fs.every(function (r) { return !(Number(r.tuition) > 0); })) {
+      fs.forEach(function (r) {
+        var c = Number(r['class']);
+        updateRow_('FeeStructure', r._row, { 'class': r['class'], admission: String(400 + c * 100), tuition: String(250 + c * 50), exam: '200', annual: '500', other: '0', note: 'DEMO' });
+      });
+      setSetting_('hostelMonthly', '1500'); setSetting_('hostelOneTime', '2000');
+    }
+    appendRow_('Transport', { id: 'DEMO-R1', route: '[DEMO] Route – Pahariya, Panwari', route_hi: '[डेमो] मार्ग – पहाड़िया, पनवाड़ी', monthly: '400', visible: 'Yes' });
+
+    var session = s.session || (y + '-' + String(y + 1).slice(2));
+    appendRow_('Students', { id: 'DEMO-0001', name: '[DEMO] Ramesh Kumar', father: 'Shyam Lal', mother: 'Sita Devi', dob: '2012-05-14', gender: 'Boy', 'class': '9', section: 'A', mobile: '9999999999', address: 'Pahariya', hostel: 'Yes', route: '', feeFrom: s.sessionStart, feeTo: s.sessionEnd, newAdmission: 'Yes', concession: '1000', concessionNote: 'Merit', session: session, status: 'Active', formRow: '', notes: 'Demo student', createdOn: now_(), updatedOn: now_() });
+    appendRow_('Students', { id: 'DEMO-0002', name: '[DEMO] Suresh Yadav', father: 'Mohan Yadav', mother: 'Geeta', dob: '2016-08-20', gender: 'Boy', 'class': '5', section: '', mobile: '9999999998', address: 'Panwari', hostel: 'No', route: 'DEMO-R1', feeFrom: s.sessionStart, feeTo: s.sessionEnd, newAdmission: 'No', concession: '0', concessionNote: '', session: session, status: 'Active', formRow: '', notes: 'Demo student', createdOn: now_(), updatedOn: now_() });
+    appendRow_('Payments', { receipt: 'DEMO-R-1', date: today, studentId: 'DEMO-0001', session: session, amount: '9000', mode: 'Cash', head: 'All', remarks: 'Demo payment', status: 'Valid', enteredBy: 'demo', createdOn: now_() });
+    appendRow_('Payments', { receipt: 'DEMO-R-2', date: today, studentId: 'DEMO-0001', session: session, amount: '6000', mode: 'UPI', head: 'All', remarks: 'Demo payment', status: 'Valid', enteredBy: 'demo', createdOn: now_() });
+    appendRow_('Payments', { receipt: 'DEMO-R-3', date: today, studentId: 'DEMO-0002', session: session, amount: '2000', mode: 'Cash', head: 'All', remarks: 'Demo payment', status: 'Valid', enteredBy: 'demo', createdOn: now_() });
+  });
+  bumpVersion_();
+  Logger.log('Demo data added. On the website → Fees → My Fee Status, try: ID DEMO-0001 + date of birth 14-05-2012, or DEMO-0002 + 20-08-2016. Run removeDemoData() to delete it.');
+}
+
+function removeDemoData() {
+  _cache = {};
+  var isDemo = function (name, r) {
+    var key = r[KEY_COL[name] || 'id'] || '';
+    return /^DEMO-/.test(key) || /^\[DEMO\]/.test(r.title || r.route || r.exam || '');
+  };
+  withLock_(function () {
+    ['Notices', 'Events', 'Exams', 'Downloads', 'Sections', 'Albums', 'Transport', 'Students', 'Payments'].forEach(function (name) {
+      readRows_(name).filter(function (r) { return isDemo(name, r); }).reverse().forEach(function (r) {
+        if (name === 'Albums') {
+          readRows_('Photos').filter(function (p) { return p.albumId === r.id; }).reverse().forEach(function (p) { trashFile_(p.fileId); sheet_('Photos').deleteRow(p._row); });
+          delete _cache.Photos;
+          if (r.folderId) { try { DriveApp.getFolderById(r.folderId).setTrashed(true); } catch (e) { /* ignore */ } }
+        }
+        sheet_(name).deleteRow(r._row);
+      });
+      delete _cache[name];
+    });
+  });
+  bumpVersion_();
+  Logger.log('Demo data removed. (Fee amounts filled by the demo, marked "DEMO" in the note column of FeeStructure, are kept: change them in Admin Panel → Fee Settings.)');
+}
