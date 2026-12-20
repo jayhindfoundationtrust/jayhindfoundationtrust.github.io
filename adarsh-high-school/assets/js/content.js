@@ -45,13 +45,13 @@ const SITE = {
   phone2: "",                               // optional second number
   email: "skaavi36@gmail.com",                 // temporary, change later
   address: "Village & Post Pahariya, Block Panwari, District Mahoba, Uttar Pradesh – 210429",
-  address_hi: "ग्राम एवं पोस्ट पहरिया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429",
+  address_hi: "ग्राम एवं पोस्ट पहाड़िया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429",
   mapQuery: "Pahariya, Panwari, Mahoba, Uttar Pradesh 210429",   // what Google Maps searches. Put the exact school name/location here later
 
   /* ---------- Links (paste Google Form / Drive links here) ---------- */
   trustName: "Jayhind Foundation Trust",
   trustName_hi: "जयहिंद फाउंडेशन ट्रस्ट",
-  trustUrl: "../",                          // the trust website (leave as "../")
+  trustUrl: "../index.html",                // the trust website (leave as is)
   admissionFormUrl: "",                     // Google Form for online admission enquiry
   enquiryFormUrl: "",                       // Google Form for general enquiries
   feeStructureUrl: "",                      // Drive link to fee structure PDF
@@ -153,7 +153,7 @@ const SITE = {
   disclosure: [
     ["Name of the School", "विद्यालय का नाम", "Adarsh High School", "आदर्श हाई स्कूल"],
     ["Managed by", "संचालक संस्था", "Jayhind Foundation Trust", "जयहिंद फाउंडेशन ट्रस्ट"],
-    ["Address", "पता", "Village & Post Pahariya, Block Panwari, District Mahoba, Uttar Pradesh – 210429", "ग्राम एवं पोस्ट पहरिया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429"],
+    ["Address", "पता", "Village & Post Pahariya, Block Panwari, District Mahoba, Uttar Pradesh – 210429", "ग्राम एवं पोस्ट पहाड़िया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429"],
     ["Principal", "प्रधानाचार्य", "[Principal's Name]", "[प्रधानाचार्य का नाम]"],
     ["Board", "बोर्ड", "UP Board (Uttar Pradesh Madhyamik Shiksha Parishad)", "उत्तर प्रदेश माध्यमिक शिक्षा परिषद (यूपी बोर्ड)"],
     ["Recognition (Manyata) No. & Year", "मान्यता संख्या एवं वर्ष", "XXXXX"],
