@@ -210,12 +210,15 @@
       quota: ["Too many requests today. Please try again tomorrow or visit the school office.", "आज बहुत अधिक अनुरोध हुए। कल पुनः प्रयास करें या विद्यालय कार्यालय आएँ।"],
       wrong_code: ["This code is not correct. Please check the email and try again.", "कोड सही नहीं है। ईमेल देखकर पुनः प्रयास करें।"],
       expired: ["The code has expired. Please ask for a new code.", "कोड की समय-सीमा समाप्त हो गई। नया कोड मँगाएँ।"],
-      net: ["Could not connect to the school server. Please try again.", "विद्यालय सर्वर से कनेक्ट नहीं हो सका। पुनः प्रयास करें।"]
+      net: ["Could not connect to the school server. Please try again.", "विद्यालय सर्वर से कनेक्ट नहीं हो सका। पुनः प्रयास करें।"],
+      unknown_action: ["Online verification is not ready yet. Please try again later.", "ऑनलाइन सत्यापन अभी तैयार नहीं है। कृपया बाद में प्रयास करें।"]
     };
     const post = async (body) => {
       try {
-        const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-        return await r.json();
+        const r0 = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+        const j = await r0.json();
+        if (j && j.error === "unknown_action") console.warn("The 'Website data' deployment runs old code. Apps Script → Deploy → Manage deployments → Edit → Version: New version → Deploy.");
+        return j;
       } catch (e) { return { ok: false, error: "net" }; }
     };
     const showDone = (d) => {

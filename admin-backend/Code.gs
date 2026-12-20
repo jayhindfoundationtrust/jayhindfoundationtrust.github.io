@@ -12,7 +12,7 @@
    You do not need to change anything in this file.
    ===================================================================== */
 
-var APP_VERSION = '1.0';
+var APP_VERSION = '1.1'; // shown by ?action=ping: check that both deployments run the newest version
 var TZ = 'Asia/Kolkata';
 
 /* ---------- Sheet layouts (first row = these column keys) ---------- */

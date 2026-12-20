@@ -63,7 +63,7 @@ The code is published twice: once for the **website** (read-only data), once for
 > and "My Fee Status" says *Could not connect*.
 >
 > **10-second test:** open the 4a link with `?action=ping` added at the end, in an **Incognito** window
-> (`https://script.google.com/macros/s/…/exec?action=ping`). It must show `{"ok":true,"version":"1.0"}`.
+> (`https://script.google.com/macros/s/…/exec?action=ping`). It must show `{"ok":true,"version":"1.1"}` (the newest version number).
 > If it shows a Google sign-in page instead, that deployment is the wrong kind: redo 4a.
 
 ## Step 5: Connect the website
