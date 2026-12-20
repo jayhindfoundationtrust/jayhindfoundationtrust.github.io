@@ -7,6 +7,6 @@
    Leave both "" to run the website without the Admin Panel.
    ================================================================== */
 window.SITE_CONFIG = {
-  apiUrl: "https://script.google.com/macros/s/AKfycbwK415x-KGAyuhjv4e3Sbfs3zsCxojqp0JOV1KpgwBP1eA6zr70Bpgq_oFJeQ1OikQ/exec",
+  apiUrl: "https://script.google.com/macros/s/AKfycbziNLBQ2-aOk3BGc-FCekhYH7EiMRvUpuoyPrJM_lC10VssAhUOjV8v_5ebIMen1dDK/exec",
   adminUrl: "https://script.google.com/macros/s/AKfycbwK415x-KGAyuhjv4e3Sbfs3zsCxojqp0JOV1KpgwBP1eA6zr70Bpgq_oFJeQ1OikQ/exec"
 };
