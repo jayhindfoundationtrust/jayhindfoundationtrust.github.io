@@ -24,7 +24,7 @@ const SITE = {
   tagline: "Knowledge · Discipline · Character",
   tagline_hi: "ज्ञान · अनुशासन · संस्कार",
   motto: "विद्या ददाति विनयम्",              // shown in the footer
-  established: "[Year]",
+  established: "XXXX",
   board: "UP Board",
   board_hi: "यूपी बोर्ड",
   boardFull: "Uttar Pradesh Madhyamik Shiksha Parishad (UP Board), Prayagraj",
@@ -41,12 +41,12 @@ const SITE = {
   principalName_hi: "[प्रधानाचार्य का नाम]",
 
   /* ---------- Contact ---------- */
-  phone: "+91 XXXXX XXXXX",
+  phone: "+91 94502 74153",
   phone2: "",                               // optional second number
-  email: "[school-email]@gmail.com",
-  address: "[Village / Mohalla], Block Panwari, District Mahoba, Uttar Pradesh – [PIN]",
-  address_hi: "[गाँव / मोहल्ला], विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – [पिन]",
-  mapQuery: "Panwari, Mahoba, Uttar Pradesh",   // what Google Maps searches. Put the exact school name/location here later
+  email: "skaavi36@gmail.com",                 // temporary, change later
+  address: "Village & Post Pahariya, Block Panwari, District Mahoba, Uttar Pradesh – 210429",
+  address_hi: "ग्राम एवं पोस्ट पहरिया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429",
+  mapQuery: "Pahariya, Panwari, Mahoba, Uttar Pradesh 210429",   // what Google Maps searches. Put the exact school name/location here later
 
   /* ---------- Links (paste Google Form / Drive links here) ---------- */
   trustName: "Jayhind Foundation Trust",
@@ -72,10 +72,10 @@ const SITE = {
 
   /* ---------- Numbers shown on the home page ---------- */
   stats: [
-    { value: "[000]+", label: "Students",              label_hi: "विद्यार्थी" },
-    { value: "[00]+",  label: "Qualified Teachers",    label_hi: "योग्य शिक्षक" },
-    { value: "[00]%",  label: "High School Result",    label_hi: "हाईस्कूल परीक्षा परिणाम" },
-    { value: "[00]+",  label: "Years of Excellence",   label_hi: "वर्षों का अनुभव" }
+    { value: "XXX+",  label: "Students",              label_hi: "विद्यार्थी" },
+    { value: "XX+",   label: "Qualified Teachers",    label_hi: "योग्य शिक्षक" },
+    { value: "XX%",   label: "High School Result",    label_hi: "हाईस्कूल परीक्षा परिणाम" },
+    { value: "XX+",   label: "Years of Excellence",   label_hi: "वर्षों का अनुभव" }
   ],
 
   /* ---------- Notice board (newest first) ---------- */
@@ -111,9 +111,9 @@ const SITE = {
 
   /* ---------- Toppers (photo: put file in assets/images/toppers/) ---------- */
   toppers: [
-    { name: "[Student Name]", name_hi: "[विद्यार्थी का नाम]", detail: "High School · 2025–26", detail_hi: "हाईस्कूल · 2025–26", score: "[00.0]%", photo: "" },
-    { name: "[Student Name]", name_hi: "[विद्यार्थी का नाम]", detail: "High School · 2025–26", detail_hi: "हाईस्कूल · 2025–26", score: "[00.0]%", photo: "" },
-    { name: "[Student Name]", name_hi: "[विद्यार्थी का नाम]", detail: "High School · 2025–26", detail_hi: "हाईस्कूल · 2025–26", score: "[00.0]%", photo: "" }
+    { name: "[Student Name]", name_hi: "[विद्यार्थी का नाम]", detail: "High School · 2025–26", detail_hi: "हाईस्कूल · 2025–26", score: "XX.X%", photo: "" },
+    { name: "[Student Name]", name_hi: "[विद्यार्थी का नाम]", detail: "High School · 2025–26", detail_hi: "हाईस्कूल · 2025–26", score: "XX.X%", photo: "" },
+    { name: "[Student Name]", name_hi: "[विद्यार्थी का नाम]", detail: "High School · 2025–26", detail_hi: "हाईस्कूल · 2025–26", score: "XX.X%", photo: "" }
   ],
 
   /* ---------- Teachers (photo: put file in assets/images/faculty/) ---------- */
@@ -153,21 +153,21 @@ const SITE = {
   disclosure: [
     ["Name of the School", "विद्यालय का नाम", "Adarsh High School", "आदर्श हाई स्कूल"],
     ["Managed by", "संचालक संस्था", "Jayhind Foundation Trust", "जयहिंद फाउंडेशन ट्रस्ट"],
-    ["Address", "पता", "[Village], Block Panwari, District Mahoba, Uttar Pradesh – [PIN]", "[गाँव], विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – [पिन]"],
+    ["Address", "पता", "Village & Post Pahariya, Block Panwari, District Mahoba, Uttar Pradesh – 210429", "ग्राम एवं पोस्ट पहरिया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429"],
     ["Principal", "प्रधानाचार्य", "[Principal's Name]", "[प्रधानाचार्य का नाम]"],
     ["Board", "बोर्ड", "UP Board (Uttar Pradesh Madhyamik Shiksha Parishad)", "उत्तर प्रदेश माध्यमिक शिक्षा परिषद (यूपी बोर्ड)"],
-    ["Recognition (Manyata) No. & Year", "मान्यता संख्या एवं वर्ष", "[Number / Year]"],
-    ["UP Board School Code", "यूपी बोर्ड विद्यालय कोड", "[Code]"],
-    ["UDISE+ Code", "यू-डाइस+ कोड", "[UDISE Code]"],
-    ["Year of Establishment", "स्थापना वर्ष", "[Year]"],
+    ["Recognition (Manyata) No. & Year", "मान्यता संख्या एवं वर्ष", "XXXXX"],
+    ["UP Board School Code", "यूपी बोर्ड विद्यालय कोड", "XXXXX"],
+    ["UDISE+ Code", "यू-डाइस+ कोड", "XXXXX"],
+    ["Year of Establishment", "स्थापना वर्ष", "XXXX"],
     ["Classes Run", "संचालित कक्षाएँ", "Class 1 to 10", "कक्षा 1 से 10"],
     ["Medium of Instruction", "शिक्षण माध्यम", "Hindi", "हिंदी"],
-    ["Total Teachers", "कुल शिक्षक", "[00]"],
-    ["Total Students", "कुल विद्यार्थी", "[000]"],
-    ["Classrooms", "कक्षा-कक्ष", "[00]"],
+    ["Total Teachers", "कुल शिक्षक", "XX"],
+    ["Total Students", "कुल विद्यार्थी", "XXX"],
+    ["Classrooms", "कक्षा-कक्ष", "XX"],
     ["Laboratories", "प्रयोगशालाएँ", "[Science Lab, Computer Lab]", "[विज्ञान प्रयोगशाला, कंप्यूटर प्रयोगशाला]"],
-    ["Library", "पुस्तकालय", "[0000] books", "[0000] पुस्तकें"],
-    ["Hostel", "छात्रावास", "Available", "उपलब्ध"],
+    ["Library", "पुस्तकालय", "XXXX books", "XXXX पुस्तकें"],
+    ["Hostel", "छात्रावास", "Available (boys only)", "उपलब्ध (केवल छात्रों / बालकों हेतु)"],
     ["Transport", "परिवहन सुविधा", "Available", "उपलब्ध"],
     ["Playground", "खेल का मैदान", "[Yes]", "[हाँ]"],
     ["Drinking Water & Separate Toilets", "पेयजल एवं पृथक शौचालय", "[Yes]", "[हाँ]"]

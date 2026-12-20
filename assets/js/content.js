@@ -20,17 +20,17 @@ const SITE = {
   name_hi: "जयहिंद फाउंडेशन ट्रस्ट",
   tagline: "Serving society through education and service",
   tagline_hi: "शिक्षा और सेवा के माध्यम से समाज निर्माण",
-  established: "[Year]",
+  established: "XXXX",
   founder: "[Founder's Name]",
   founder_hi: "[संस्थापक का नाम]",
 
   /* ---------- Contact ---------- */
-  phone: "+91 XXXXX XXXXX",
+  phone: "+91 94502 74153",
   phone2: "",
   email: "jayhindfoundationtrust.offical@gmail.com",
-  address: "[Address], [City / Block], District Mahoba, Uttar Pradesh – [PIN]",
-  address_hi: "[पता], [शहर / विकासखंड], जनपद महोबा, उत्तर प्रदेश – [पिन]",
-  mapQuery: "",        // what Google Maps searches. Empty = uses address
+  address: "Village & Post Pahariya, Block Panwari, District Mahoba, Uttar Pradesh – 210429",
+  address_hi: "ग्राम एवं पोस्ट पहरिया, विकासखंड पनवाड़ी, जनपद महोबा, उत्तर प्रदेश – 210429",
+  mapQuery: "Pahariya, Panwari, Mahoba, Uttar Pradesh 210429",   // what Google Maps searches
   officeHours: "10:00 AM – 5:00 PM (Mon – Sat)",
   officeHours_hi: "प्रातः 10:00 – सायं 5:00 (सोम – शनि)",
   enquiryFormUrl: "",  // Google Form link for enquiries / volunteers (optional)
@@ -42,14 +42,14 @@ const SITE = {
     name_hi: "आदर्श हाई स्कूल",
     url: "adarsh-high-school/",             // the school website (leave as is)
     logo: "assets/images/adarsh-high-school-logo.svg",
-    about: "Our flagship institution in Panwari, Mahoba provides quality, affordable Hindi-medium education under the UP Board, with dedicated teachers, a disciplined environment, and hostel and transport facilities.",
-    about_hi: "पनवाड़ी, महोबा स्थित हमारा प्रमुख शिक्षण संस्थान यूपी बोर्ड के अंतर्गत हिंदी माध्यम में गुणवत्तापूर्ण एवं किफ़ायती शिक्षा प्रदान करता है। यहाँ समर्पित शिक्षक, अनुशासित वातावरण तथा छात्रावास और परिवहन की सुविधा उपलब्ध है।",
+    about: "Our flagship institution in Pahariya (Panwari, Mahoba) provides quality, affordable Hindi-medium education under the UP Board, with dedicated teachers, a disciplined environment, a boys' hostel and school transport.",
+    about_hi: "पहरिया (पनवाड़ी, महोबा) स्थित हमारा प्रमुख शिक्षण संस्थान यूपी बोर्ड के अंतर्गत हिंदी माध्यम में गुणवत्तापूर्ण एवं किफ़ायती शिक्षा प्रदान करता है। यहाँ समर्पित शिक्षक, अनुशासित वातावरण, बालक छात्रावास और विद्यालय वाहन की सुविधा उपलब्ध है।",
     // [label, Hindi label, value, Hindi value]
     facts: [
       ["Classes", "कक्षाएँ", "1 to 10", "1 से 10"],
       ["Board", "बोर्ड", "UP Board", "यूपी बोर्ड"],
       ["Medium", "माध्यम", "Hindi", "हिंदी"],
-      ["Facilities", "सुविधाएँ", "Hostel & Transport", "छात्रावास एवं परिवहन"]
+      ["Facilities", "सुविधाएँ", "Boys' Hostel & Transport", "बालक छात्रावास एवं परिवहन"]
     ]
   },
 
@@ -59,8 +59,8 @@ const SITE = {
      link: a page/website to open (optional)                              */
   activities: [
     { title: "Adarsh High School", title_hi: "आदर्श हाई स्कूल", icon: "school", link: "adarsh-high-school/",
-      text: "Quality Hindi-medium education from Class 1 to 10 (UP Board) in Panwari, Mahoba, with hostel and transport facilities.",
-      text_hi: "पनवाड़ी, महोबा में कक्षा 1 से 10 तक हिंदी माध्यम में गुणवत्तापूर्ण शिक्षा (यूपी बोर्ड), छात्रावास एवं परिवहन सुविधा सहित।" },
+      text: "Quality Hindi-medium education from Class 1 to 10 (UP Board) in Pahariya, Panwari (Mahoba), with a boys' hostel and school transport.",
+      text_hi: "पहरिया, पनवाड़ी (महोबा) में कक्षा 1 से 10 तक हिंदी माध्यम में गुणवत्तापूर्ण शिक्षा (यूपी बोर्ड), बालक छात्रावास एवं विद्यालय वाहन सुविधा सहित।" },
     { title: "Scholarships & Student Support", title_hi: "छात्रवृत्ति एवं विद्यार्थी सहायता", icon: "award", link: "",
       text: "[Example] Fee support, books and uniforms for deserving students from economically weaker families.",
       text_hi: "[उदाहरण] आर्थिक रूप से कमज़ोर परिवारों के योग्य विद्यार्थियों को शुल्क, पुस्तकें और गणवेश में सहायता।" },
@@ -74,10 +74,10 @@ const SITE = {
 
   /* ---------- Numbers shown on the home page ---------- */
   stats: [
-    { value: "[000]+", label: "Students educated",     label_hi: "विद्यार्थियों को शिक्षा" },
-    { value: "[00]+",  label: "Years of service",      label_hi: "वर्षों की सेवा" },
-    { value: "[00]+",  label: "Scholarships given",    label_hi: "छात्रवृत्तियाँ प्रदान" },
-    { value: "[00]+",  label: "Community programmes",  label_hi: "सामुदायिक कार्यक्रम" }
+    { value: "XXX+",  label: "Students educated",     label_hi: "विद्यार्थियों को शिक्षा" },
+    { value: "XX+",   label: "Years of service",      label_hi: "वर्षों की सेवा" },
+    { value: "XX+",   label: "Scholarships given",    label_hi: "छात्रवृत्तियाँ प्रदान" },
+    { value: "XX+",   label: "Community programmes",  label_hi: "सामुदायिक कार्यक्रम" }
   ],
 
   /* ---------- Trustees (photo: put file in assets/images/trustees/) ---------- */
@@ -90,11 +90,11 @@ const SITE = {
 
   /* ---------- Registration details: [label, Hindi label, value] (value "" hides the row) ---------- */
   registrations: [
-    ["Trust Registration No.", "ट्रस्ट पंजीकरण संख्या", "[Registration No. & Date]"],
-    ["PAN", "पैन", "[PAN]"],
-    ["12A Registration", "12A पंजीकरण", "[12A No.]"],
-    ["80G Registration", "80G पंजीकरण", "[80G No.]"],
-    ["NGO Darpan ID", "एनजीओ दर्पण आईडी", "[Darpan ID or leave empty]"]
+    ["Trust Registration No.", "ट्रस्ट पंजीकरण संख्या", "XXXXX"],
+    ["PAN", "पैन", "XXXXX"],
+    ["12A Registration", "12A पंजीकरण", "XXXXX"],
+    ["80G Registration", "80G पंजीकरण", "XXXXX"],
+    ["NGO Darpan ID", "एनजीओ दर्पण आईडी", "XXXXX"]
   ],
 
   /* ---------- Support / donation ----------
