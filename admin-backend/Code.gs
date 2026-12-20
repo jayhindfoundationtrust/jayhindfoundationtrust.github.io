@@ -12,7 +12,7 @@
    You do not need to change anything in this file.
    ===================================================================== */
 
-var APP_VERSION = '1.2'; // shown by ?action=ping: check that both deployments run the newest version
+var APP_VERSION = '1.3'; // shown by ?action=ping: check that both deployments run the newest version
 var TZ = 'Asia/Kolkata';
 
 /* ---------- Sheet layouts (first row = these column keys) ---------- */
@@ -964,6 +964,12 @@ function apiAdmissions() {
   readRows_('Students').forEach(function (s) { if (s.formRow) added[s.formRow] = s.id; });
   var tokens = {};
   readRows_('Verifications').forEach(function (v) { tokens[String(v.token).toUpperCase()] = String(v.email).toLowerCase(); });
+  // a verification number may be used for ONE application: the earliest one counts
+  var firstUse = {};
+  for (var k = 1; k < vals.length; k++) {
+    var t = String(first(vals[k], FQ.vcode)).toUpperCase();
+    if (t && !firstUse[t]) firstUse[t] = k;
+  }
   var out = [];
   for (var i = vals.length - 1; i >= 1; i--) {
     var r = vals[i];
@@ -979,6 +985,8 @@ function apiAdmissions() {
       pickup: first(r, FQ.pickup), prevSchool: first(r, FQ.prevSchool), added: added[rowNo] || '',
       email: String(first(r, FQ.email)).toLowerCase(),
       verified: !!first(r, FQ.vcode) && tokens[String(first(r, FQ.vcode)).toUpperCase()] === String(first(r, FQ.email)).toLowerCase()
+        && firstUse[String(first(r, FQ.vcode)).toUpperCase()] === i,
+      reused: !!first(r, FQ.vcode) && firstUse[String(first(r, FQ.vcode)).toUpperCase()] !== i
     });
   }
   return out;

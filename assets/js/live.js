@@ -167,7 +167,6 @@
       return;
     }
     el.dataset.ready = "1";
-    const KEY = "jh-apply";
     el.innerHTML = `<div class="apply-card">
       <ol class="apply-steps">
         <li class="on" data-s="1"><b class="n">1</b>${bi("Your email", "आपका ईमेल")}</li>
@@ -226,7 +225,18 @@
       el.querySelector(".verified span").innerHTML = bi(`Email verified: <strong>${esc(d.email)}</strong>`, `ईमेल सत्यापित: <strong>${esc(d.email)}</strong>`);
       step(3);
     };
-    try { const saved = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (saved && saved.url) showDone(saved); } catch (e) { /* ignore */ }
+    // every visit (and every page refresh) starts again with email verification
+    try { sessionStorage.removeItem("jh-apply"); } catch (e) { /* ignore */ }
+    el.querySelector(".open-form").addEventListener("click", () => {
+      // the form opens in a new tab; this page goes back to step 1 for a new application
+      setTimeout(() => {
+        email = ""; f1.reset(); f2.reset();
+        el.querySelector(".open-form").href = "#";
+        step(1);
+        say("The admission form has opened in a new tab. To apply for another child, verify the email again.",
+            "प्रवेश फ़ॉर्म नए टैब में खुल गया है। दूसरे बच्चे के आवेदन के लिए ईमेल फिर से सत्यापित करें।");
+      }, 400);
+    });
 
     f1.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -245,11 +255,11 @@
       const r = await post({ action: "otp_verify", email, code: f2.code.value.trim() });
       b.disabled = false;
       if (!r.ok) { const m = ERR[r.error] || ERR.net; say(m[0], m[1], true); if (r.error === "expired" || r.error === "too_many") step(1); return; }
-      const d = { email, url: r.url };
-      try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch (err) { /* ignore */ }
-      showDone(d);
+      showDone({ email, url: r.url });
     });
     el.querySelector(".change-email").addEventListener("click", (e) => { e.preventDefault(); step(1); f1.email.focus(); });
+    // coming back with the browser's Back button also starts again
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { email = ""; f1.reset(); f2.reset(); el.querySelector(".open-form").href = "#"; step(1); } });
   };
 
   /* ---------- FEES ---------- */
