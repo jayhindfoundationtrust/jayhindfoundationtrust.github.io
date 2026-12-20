@@ -54,7 +54,7 @@ const SITE = {
   trustName: "Jayhind Foundation Trust",
   trustName_hi: "जयहिंद फाउंडेशन ट्रस्ट",
   trustUrl: "../index.html",                // the trust website (leave as is)
-  admissionFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScagezyHF3Hm-vs1jHlRNCUNx2zgVLh6GvrCFZNAetNvaJ0tg/viewform",  // online admission Google Form (made by the Admin Panel setup)
+  admissionFormUrl: "",                     // not used: the form opens only after email verification (Admin Panel)
   enquiryFormUrl: "",                       // Google Form for general enquiries
   feeStructureUrl: "",                      // Drive link to fee structure PDF
   academicCalendarUrl: "",                  // Drive link to academic calendar PDF

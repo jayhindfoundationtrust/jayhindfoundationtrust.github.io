@@ -305,7 +305,10 @@ td:first-child { color: var(--muted); width: 3rem; }
 @media (max-width: 1180px) {
   .cards-4 { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 1080px) {
+@media (max-width: 1320px) {
+  .main-nav a:not(.btn) { padding: .5rem .45rem; font-size: .92rem; }
+}
+@media (max-width: 1180px) {
   .nav-toggle { display: inline-flex; }
   .main-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: #fff; flex-direction: column; align-items: stretch; padding: .8rem 1.25rem 1.2rem; border-bottom: 3px solid var(--gold); box-shadow: 0 12px 24px rgba(15,44,82,.12); }
   .main-nav.open { display: flex; }

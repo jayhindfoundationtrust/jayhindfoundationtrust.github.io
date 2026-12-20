@@ -28,7 +28,8 @@ var SHEETS = {
   FeeStructure: ['class', 'admission', 'tuition', 'exam', 'annual', 'other', 'note'],
   Transport:    ['id', 'route', 'route_hi', 'monthly', 'visible'],
   Students:     ['id', 'name', 'father', 'mother', 'dob', 'gender', 'class', 'section', 'mobile', 'address', 'hostel', 'route',
-                 'feeFrom', 'feeTo', 'newAdmission', 'concession', 'concessionNote', 'session', 'status', 'formRow', 'notes', 'createdOn', 'updatedOn'],
+                 'feeFrom', 'feeTo', 'newAdmission', 'concession', 'concessionNote', 'session', 'status', 'formRow', 'notes', 'createdOn', 'updatedOn', 'email'],
+  Verifications: ['token', 'email', 'createdOn'],
   Payments:     ['receipt', 'date', 'studentId', 'session', 'amount', 'mode', 'head', 'remarks', 'status', 'enteredBy', 'createdOn']
 };
 var KEY_COL = { Settings: 'key', FeeStructure: 'class', Payments: 'receipt' }; // default key column is "id"
@@ -107,6 +108,7 @@ function setup() {
 
   // Admission Google Form
   if (!getSetting_('admissionFormId')) createAdmissionForm_();
+  upgradeAdmissionForm_(); // adds the email + verification-number questions (email OTP)
 
   _ss = null; _cache = {}; // re-read after the form added its responses tab
   bumpVersion_();
@@ -145,6 +147,8 @@ function doPost(e) {
   var body = {};
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
   if (body.action === 'fee') return json_(feeLookup_(body.id, body.dob));
+  if (body.action === 'otp_send') return json_(otpSend_(body.email));
+  if (body.action === 'otp_verify') return json_(otpVerify_(body.email, body.code));
   return json_({ ok: false, error: 'unknown_action' });
 }
 
@@ -294,7 +298,7 @@ function publicData_() {
     settings: {
       session: s.session, sessionStart: s.sessionStart, sessionEnd: s.sessionEnd,
       admissionsOpen: isYes_(s.admissionsOpen), admissionsText: s.admissionsText, admissionsText_hi: s.admissionsText_hi,
-      admissionFormUrl: s.admissionFormUrl, hostelNote: s.hostelNote, hostelNote_hi: s.hostelNote_hi,
+      hostelNote: s.hostelNote, hostelNote_hi: s.hostelNote_hi,
       feeNote: s.feeNote, feeNote_hi: s.feeNote_hi
     },
     notices: readRows_('Notices').filter(vis).map(function (r) {
@@ -715,7 +719,9 @@ var FQ = {
   hostel: "Boys' hostel required? / क्या बालक छात्रावास चाहिए?",
   transport: 'School transport required? / क्या विद्यालय वाहन चाहिए?',
   pickup: 'Village / pick-up point for transport / वाहन हेतु गाँव / स्थान',
-  prevSchool: 'Previous school name / पिछले विद्यालय का नाम'
+  prevSchool: 'Previous school name / पिछले विद्यालय का नाम',
+  email: "Parent's email (verified on the school website) / अभिभावक का ईमेल (विद्यालय वेबसाइट पर सत्यापित)",
+  vcode: 'Verification number / सत्यापन संख्या'
 };
 
 function createAdmissionForm_() {
@@ -822,7 +828,85 @@ function createAdmissionForm_() {
   return form.getPublishedUrl();
 }
 
-function apiCreateForm() { requireOwner_(); return createAdmissionForm_(); }
+function apiCreateForm() { requireOwner_(); var u = createAdmissionForm_(); upgradeAdmissionForm_(); return u; }
+
+/* =====================================================================
+   EMAIL OTP for the online admission form (free: sent from this Gmail)
+   Website → enter email → 6-digit code by email → verify → the website
+   opens the Google Form with email + verification number filled in.
+   The Admin Panel marks each application "Email verified" or not.
+   ===================================================================== */
+var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function upgradeAdmissionForm_() {
+  var id = getSetting_('admissionFormId');
+  if (!id) return;
+  var form = FormApp.openById(id);
+  var titles = form.getItems().map(function (it) { return it.getTitle(); });
+  if (titles.indexOf(FQ.vcode) < 0) {
+    var v = form.addTextItem().setTitle(FQ.vcode).setRequired(true)
+      .setHelpText('Filled automatically after you verify your email on the school website (Admissions → Apply Online). / विद्यालय वेबसाइट (प्रवेश → ऑनलाइन आवेदन) पर ईमेल सत्यापित करने के बाद अपने आप भर जाता है।');
+    v.setValidation(FormApp.createTextValidation().requireTextMatchesPattern('^[A-Z0-9]{8}$')
+      .setHelpText('Please verify your email on the school website first. / पहले विद्यालय वेबसाइट पर ईमेल सत्यापित करें।').build());
+    form.moveItem(v.getIndex(), 0);
+  }
+  if (titles.indexOf(FQ.email) < 0) {
+    var e = form.addTextItem().setTitle(FQ.email).setRequired(true);
+    e.setValidation(FormApp.createTextValidation().requireTextIsEmail().setHelpText('Enter a valid email / सही ईमेल लिखें').build());
+    form.moveItem(e.getIndex(), 0);
+  }
+}
+
+function otpSend_(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 100) return { ok: false, error: 'bad_email' };
+  if (!isYes_(getSetting_('admissionsOpen'))) return { ok: false, error: 'closed' };
+  var cache = CacheService.getScriptCache();
+  var sends = Number(cache.get('otp_n_' + email) || 0);
+  if (sends >= 3) return { ok: false, error: 'too_many' };          // max 3 codes per email per hour
+  if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, error: 'quota' };
+  var code = String(100000 + Math.floor(Math.random() * 900000));
+  cache.put('otp_' + email, code, 600);                               // valid 10 minutes
+  cache.put('otp_n_' + email, String(sends + 1), 3600);
+  cache.remove('otp_t_' + email);
+  var s = settingsObj_();
+  var name = s.schoolName || 'Adarsh High School', name_hi = s.schoolName_hi || 'आदर्श हाई स्कूल';
+  MailApp.sendEmail({
+    to: email,
+    subject: name + ': admission verification code ' + code + ' / प्रवेश सत्यापन कोड',
+    name: name,
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#1c2433">' +
+      '<p>Your verification code for the online admission form of <b>' + name + '</b> is:</p>' +
+      '<p style="font-size:30px;letter-spacing:6px;font-weight:bold;color:#0f2c52">' + code + '</p>' +
+      '<p>The code is valid for 10 minutes. If you did not ask for it, please ignore this email.</p><hr>' +
+      '<p><b>' + name_hi + '</b> के ऑनलाइन प्रवेश फ़ॉर्म के लिए आपका सत्यापन कोड ऊपर दिया गया है। यह कोड 10 मिनट तक मान्य है। यदि आपने यह कोड नहीं माँगा है, तो इस ईमेल को अनदेखा करें।</p>' +
+      '<p style="color:#5a6476">' + (s.schoolAddress || '') + ' · ' + (s.schoolPhone || '') + '</p></div>'
+  });
+  return { ok: true };
+}
+
+function otpVerify_(email, code) {
+  email = String(email || '').trim().toLowerCase();
+  code = String(code || '').replace(/\D/g, '');
+  if (!EMAIL_RE.test(email) || code.length !== 6) return { ok: false, error: 'wrong_code' };
+  var cache = CacheService.getScriptCache();
+  var tries = Number(cache.get('otp_t_' + email) || 0);
+  if (tries >= 5) return { ok: false, error: 'too_many' };
+  var saved = cache.get('otp_' + email);
+  if (!saved) return { ok: false, error: 'expired' };
+  if (saved !== code) { cache.put('otp_t_' + email, String(tries + 1), 600); return { ok: false, error: 'wrong_code' }; }
+  cache.remove('otp_' + email); cache.remove('otp_t_' + email);
+  var token = Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase();
+  withLock_(function () { appendRow_('Verifications', { token: token, email: email, createdOn: now_() }); });
+  // Google Form link with email + verification number already filled in
+  var form = FormApp.openById(getSetting_('admissionFormId'));
+  var resp = form.createResponse();
+  form.getItems(FormApp.ItemType.TEXT).forEach(function (it) {
+    if (it.getTitle() === FQ.email) resp.withItemResponse(it.asTextItem().createResponse(email));
+    if (it.getTitle() === FQ.vcode) resp.withItemResponse(it.asTextItem().createResponse(token));
+  });
+  return { ok: true, url: resp.toPrefilledUrl(), token: token };
+}
 
 /* ---------- admission requests (form responses) ---------- */
 function responsesSheet_() {
@@ -848,6 +932,8 @@ function apiAdmissions() {
   };
   var added = {};
   readRows_('Students').forEach(function (s) { if (s.formRow) added[s.formRow] = s.id; });
+  var tokens = {};
+  readRows_('Verifications').forEach(function (v) { tokens[String(v.token).toUpperCase()] = String(v.email).toLowerCase(); });
   var out = [];
   for (var i = vals.length - 1; i >= 1; i--) {
     var r = vals[i];
@@ -860,7 +946,9 @@ function apiAdmissions() {
       gender: /girl|बालिका/i.test(first(r, FQ.gender)) ? 'Girl' : (first(r, FQ.gender) ? 'Boy' : ''),
       father: first(r, FQ.father), mother: first(r, FQ.mother), mobile: String(first(r, FQ.mobile)), address: first(r, FQ.address),
       hostel: /^yes/i.test(first(r, FQ.hostel)) ? 'Yes' : 'No', transport: /^yes/i.test(first(r, FQ.transport)) ? 'Yes' : 'No',
-      pickup: first(r, FQ.pickup), prevSchool: first(r, FQ.prevSchool), added: added[rowNo] || ''
+      pickup: first(r, FQ.pickup), prevSchool: first(r, FQ.prevSchool), added: added[rowNo] || '',
+      email: String(first(r, FQ.email)).toLowerCase(),
+      verified: !!first(r, FQ.vcode) && tokens[String(first(r, FQ.vcode)).toUpperCase()] === String(first(r, FQ.email)).toLowerCase()
     });
   }
   return out;

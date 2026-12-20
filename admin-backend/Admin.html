@@ -521,20 +521,21 @@ function openAlbum(id) {
 /* ---------------- admissions (Google Form responses) ---------------- */
 function viewAdmissions() {
   var s = D.settings;
-  $('#view').innerHTML = '<div class="help">Parents fill the online admission form (Google Form). Their applications appear here. Click <b>Add as student</b> to give the child a permanent Student ID. / ऑनलाइन आवेदन यहाँ दिखते हैं। "Add as student" से विद्यार्थी की स्थायी आईडी बनाएँ।</div>' +
+  $('#view').innerHTML = '<div class="help">Parents verify their email with a code on the website, then fill the online admission form (Google Form). Their applications appear here. <b>✔ Email verified</b> means the parent proved the email is theirs; <b>⚠ Not verified</b> means the form was opened another way, so please call the parent to confirm. Click <b>Add as student</b> to give the child a permanent Student ID. / ऑनलाइन आवेदन यहाँ दिखते हैं। "Add as student" से विद्यार्थी की स्थायी आईडी बनाएँ।</div>' +
     '<div class="bar">' + (s.admissionFormUrl ? '<a class="btn" target="_blank" href="' + esc(s.admissionFormUrl) + '">📝 Open form</a>' : '') +
     (s.admissionFormEditUrl ? '<a class="btn" target="_blank" href="' + esc(s.admissionFormEditUrl) + '">✏️ Edit form questions</a>' : '') +
     '<a class="btn" target="_blank" href="' + esc(D.spreadsheetUrl) + '">📊 All responses (sheet)</a></div><div id="adm" class="muted">Loading…</div>';
   run('apiAdmissions').then(function (list) {
     $('#adm').className = '';
-    $('#adm').innerHTML = list.length ? '<div class="tw"><table><thead><tr><th>Received</th><th>Class</th><th>Student</th><th>Father</th><th>Mobile</th><th>Hostel</th><th>Transport</th><th></th></tr></thead><tbody>' +
+    $('#adm').innerHTML = list.length ? '<div class="tw"><table><thead><tr><th>Received</th><th>Class</th><th>Student</th><th>Father</th><th>Mobile / Email</th><th>Hostel</th><th>Transport</th><th></th></tr></thead><tbody>' +
       list.map(function (r, i) {
-        return '<tr><td>' + esc(r.time) + '</td><td>' + esc(r['class']) + '</td><td><b>' + esc(r.name) + '</b><div class="muted">' + esc(r.gender) + ' · DOB ' + dmy(r.dob) + '</div></td><td>' + esc(r.father) + '</td><td><a href="tel:' + esc(r.mobile) + '">' + esc(r.mobile) + '</a></td><td>' + esc(r.hostel) + '</td><td>' + esc(r.transport) + (r.pickup ? '<div class="muted">' + esc(r.pickup) + '</div>' : '') + '</td><td>' +
+        return '<tr><td>' + esc(r.time) + '</td><td>' + esc(r['class']) + '</td><td><b>' + esc(r.name) + '</b><div class="muted">' + esc(r.gender) + ' · DOB ' + dmy(r.dob) + '</div></td><td>' + esc(r.father) + '</td><td><a href="tel:' + esc(r.mobile) + '">' + esc(r.mobile) + '</a><div class="muted">' + esc(r.email) + '</div>' +
+          (r.verified ? '<span class="chip ok">✔ Email verified</span>' : '<span class="chip no">⚠ Not verified</span>') + '</td><td>' + esc(r.hostel) + '</td><td>' + esc(r.transport) + (r.pickup ? '<div class="muted">' + esc(r.pickup) + '</div>' : '') + '</td><td>' +
           (r.added ? '<span class="chip ok">Added: ' + esc(r.added) + '</span>' : '<button class="btn sm gold" data-ad="' + i + '">＋ Add as student</button>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="muted">No applications yet. / अभी कोई आवेदन नहीं।</p>';
     $$('[data-ad]').forEach(function (b) { b.onclick = function () {
       var r = list[+b.dataset.ad];
-      openStudent(null, { name: r.name, dob: r.dob, gender: r.gender, 'class': r['class'], father: r.father, mother: r.mother, mobile: r.mobile, address: r.address, hostel: r.gender === 'Girl' ? 'No' : r.hostel, newAdmission: 'Yes', formRow: r.row, notes: r.transport === 'Yes' ? 'Transport requested: ' + (r.pickup || '') : '' });
+      openStudent(null, { name: r.name, dob: r.dob, gender: r.gender, 'class': r['class'], father: r.father, mother: r.mother, mobile: r.mobile, address: r.address, email: r.email, hostel: r.gender === 'Girl' ? 'No' : r.hostel, newAdmission: 'Yes', formRow: r.row, notes: r.transport === 'Yes' ? 'Transport requested: ' + (r.pickup || '') : '' });
     }; });
   }).catch(fail);
 }
@@ -551,7 +552,8 @@ function studentFields() {
     { k: 'class', t: 'select', opts: CLASSES.map(function (c) { return c + '|Class ' + c; }), l: 'Class / कक्षा', req: 1 },
     { k: 'section', l: 'Section (optional) / वर्ग' },
     { k: 'father', l: "Father's name / पिता का नाम", req: 1 }, { k: 'mother', l: "Mother's name / माता का नाम" },
-    { k: 'mobile', l: 'Mobile / मोबाइल', req: 1 }, { k: 'address', l: 'Address / पता', full: 1 },
+    { k: 'mobile', l: 'Mobile / मोबाइल', req: 1 }, { k: 'email', t: 'email', l: 'Email (optional) / ईमेल' },
+    { k: 'address', l: 'Address / पता', full: 1 },
     { k: 'hostel', t: 'yn', l: "Boys' hostel / बालक छात्रावास", def: 'No' },
     { k: 'route', t: 'select', opts: routeOpts(), l: 'Transport route / वाहन मार्ग (– = no transport)' },
     { k: 'newAdmission', t: 'yn', l: 'New admission this session? (admission fee applies) / नया प्रवेश?', def: 'Yes' },
@@ -594,6 +596,7 @@ function openStudent(row, prefill) {
   wireForm(fields, row);
   $('#m_save').onclick = function () {
     var o = readForm(fields, row ? cleanRow(row) : (prefill ? { formRow: prefill.formRow || '' } : {})); if (!o) return;
+    if (o.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) { toast('Please check the email address. / ईमेल जाँचें।', true); return; }
     if (o.gender === 'Girl' && yes(o.hostel)) { toast('Hostel is for boys only. / छात्रावास केवल बालकों के लिए है।', true); return; }
     busy($('#m_save'), true, 'Saving…');
     run('apiSave', 'Students', o).then(function (s) {

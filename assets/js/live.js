@@ -153,20 +153,100 @@
   R.adminlink = function (el) {
     el.innerHTML = CFG.adminUrl ? ` · <a href="${esc(CFG.adminUrl)}" target="_blank" rel="noopener nofollow">${bi("Staff login", "स्टाफ़ लॉगिन")}</a>` : "";
   };
-  // Google Form for admission, embedded
+  // Online admission: verify email with a code (OTP), then open the Google Form
   R.applyform = function (el) {
-    const u = S.admissionFormUrl;
-    if (!u) {
-      el.innerHTML = `<div class="live-empty">${icon("file")}<p>${bi("The online admission form will be available here soon. Meanwhile, please visit the school office or call",
-        "ऑनलाइन प्रवेश फ़ॉर्म जल्द ही यहाँ उपलब्ध होगा। तब तक विद्यालय कार्यालय आएँ या कॉल करें")} <a href="tel:${esc(String(S.phone || "").replace(/[^\d+]/g, ""))}">${esc(S.phone)}</a>.</p></div>`;
+    if (el.dataset.ready) return;                 // never reset while a parent is in the middle
+    if (!API) {
+      el.innerHTML = `<div class="live-empty">${icon("file")}<p>${bi("The online admission form will be available here soon. Meanwhile, please visit the school office.",
+        "ऑनलाइन प्रवेश फ़ॉर्म जल्द ही यहाँ उपलब्ध होगा। तब तक कृपया विद्यालय कार्यालय आएँ।")}</p></div>`;
       return;
     }
-    const emb = u.replace(/\/viewform.*$/, "/viewform") + (/\/viewform$/.test(u.replace(/\/viewform.*$/, "/viewform")) ? "?embedded=true" : "");
-    // keep the form that is already showing (do not reload it while a parent is typing)
-    if (el.dataset.formSrc === emb && el.querySelector("iframe")) return;
-    el.dataset.formSrc = emb;
-    el.innerHTML = `<div class="form-frame"><iframe src="${esc(emb)}" title="Admission form">Loading…</iframe></div>
-      <p class="form-alt">${bi("Form not loading?", "फ़ॉर्म नहीं खुल रहा?")} <a href="${esc(u)}" target="_blank" rel="noopener">${bi("Open the form in a new tab", "फ़ॉर्म नए टैब में खोलें")}</a></p>`;
+    if (live.loaded && S.admissionsOpen === false) {
+      el.innerHTML = `<div class="live-empty">${icon("info")}<p>${bi("Online admissions are closed at the moment. Please check the notice board for the next admission dates.",
+        "अभी ऑनलाइन प्रवेश बंद हैं। अगली प्रवेश तिथियों के लिए सूचना पट्ट देखें।")}</p></div>`;
+      return;
+    }
+    el.dataset.ready = "1";
+    const KEY = "jh-apply";
+    el.innerHTML = `<div class="apply-card">
+      <ol class="apply-steps">
+        <li class="on" data-s="1"><b class="n">1</b>${bi("Your email", "आपका ईमेल")}</li>
+        <li data-s="2"><b class="n">2</b>${bi("Enter code", "कोड डालें")}</li>
+        <li data-s="3"><b class="n">3</b>${bi("Fill the form", "फ़ॉर्म भरें")}</li>
+      </ol>
+      <form class="apply-step s1">
+        <label>${bi("Parent's email address", "अभिभावक का ईमेल पता")}
+          <input type="email" name="email" required autocomplete="email" placeholder="name@gmail.com"></label>
+        <button class="btn btn-gold" type="submit">${bi("Send code", "कोड भेजें")}</button>
+        <p class="fee-help">${bi("We will email you a 6-digit code to confirm that this email is yours.", "हम आपको 6 अंकों का कोड ईमेल करेंगे, जिससे पुष्टि होगी कि यह ईमेल आपका है।")}</p>
+      </form>
+      <form class="apply-step s2" hidden>
+        <p class="sent-to"></p>
+        <label>${bi("6-digit code from the email", "ईमेल में आया 6 अंकों का कोड")}
+          <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="123456"></label>
+        <button class="btn btn-gold" type="submit">${bi("Verify", "सत्यापित करें")}</button>
+        <p class="fee-help">${bi("Did not get it? Check the Spam folder, or", "कोड नहीं मिला? स्पैम फ़ोल्डर देखें, या")} <a href="#" class="change-email">${bi("use another email", "दूसरा ईमेल डालें")}</a>.</p>
+      </form>
+      <div class="apply-step s3" hidden>
+        <p class="verified">${icon("info")}<span></span></p>
+        <a class="btn btn-navy btn-lg open-form" target="_blank" rel="noopener" href="#">${bi("Open Admission Form", "प्रवेश फ़ॉर्म खोलें")} ${icon("arrow", "icon icon-sm")}</a>
+        <p class="fee-help">${bi("The form opens in a new tab with your email already filled in. Choose the class first; then fill the student, parent and facility details.",
+          "फ़ॉर्म नए टैब में खुलेगा, जिसमें आपका ईमेल पहले से भरा होगा। पहले कक्षा चुनें, फिर विद्यार्थी, अभिभावक एवं सुविधाओं की जानकारी भरें।")}</p>
+      </div>
+      <p class="apply-msg" aria-live="polite"></p>
+    </div>`;
+    const f1 = el.querySelector(".s1"), f2 = el.querySelector(".s2"), s3 = el.querySelector(".s3"), msg = el.querySelector(".apply-msg");
+    let email = "";
+    const step = (n) => {
+      [f1, f2, s3].forEach((x, i) => { x.hidden = i !== n - 1; });
+      el.querySelectorAll(".apply-steps li").forEach((li) => li.classList.toggle("on", +li.dataset.s <= n));
+      msg.innerHTML = "";
+    };
+    const say = (en, hi, bad) => { msg.className = "apply-msg" + (bad ? " error" : ""); msg.innerHTML = bi(en, hi); };
+    const ERR = {
+      bad_email: ["Please enter a correct email address.", "कृपया सही ईमेल पता लिखें।"],
+      closed: ["Online admissions are closed at the moment.", "अभी ऑनलाइन प्रवेश बंद हैं।"],
+      too_many: ["Too many tries. Please wait for an hour and try again.", "बहुत अधिक प्रयास। एक घंटे बाद पुनः प्रयास करें।"],
+      quota: ["Too many requests today. Please try again tomorrow or visit the school office.", "आज बहुत अधिक अनुरोध हुए। कल पुनः प्रयास करें या विद्यालय कार्यालय आएँ।"],
+      wrong_code: ["This code is not correct. Please check the email and try again.", "कोड सही नहीं है। ईमेल देखकर पुनः प्रयास करें।"],
+      expired: ["The code has expired. Please ask for a new code.", "कोड की समय-सीमा समाप्त हो गई। नया कोड मँगाएँ।"],
+      net: ["Could not connect to the school server. Please try again.", "विद्यालय सर्वर से कनेक्ट नहीं हो सका। पुनः प्रयास करें।"]
+    };
+    const post = async (body) => {
+      try {
+        const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+        return await r.json();
+      } catch (e) { return { ok: false, error: "net" }; }
+    };
+    const showDone = (d) => {
+      el.querySelector(".open-form").href = d.url;
+      el.querySelector(".verified span").innerHTML = bi(`Email verified: <strong>${esc(d.email)}</strong>`, `ईमेल सत्यापित: <strong>${esc(d.email)}</strong>`);
+      step(3);
+    };
+    try { const saved = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (saved && saved.url) showDone(saved); } catch (e) { /* ignore */ }
+
+    f1.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      email = f1.email.value.trim().toLowerCase();
+      const b = f1.querySelector("button"); b.disabled = true; say("Sending code…", "कोड भेजा जा रहा है…");
+      const r = await post({ action: "otp_send", email });
+      b.disabled = false;
+      if (!r.ok) { const m = ERR[r.error] || ERR.net; say(m[0], m[1], true); return; }
+      step(2);
+      el.querySelector(".sent-to").innerHTML = bi(`We have sent a 6-digit code to <strong>${esc(email)}</strong>. It is valid for 10 minutes.`, `हमने <strong>${esc(email)}</strong> पर 6 अंकों का कोड भेजा है। यह 10 मिनट तक मान्य है।`);
+      f2.code.value = ""; f2.code.focus();
+    });
+    f2.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = f2.querySelector("button"); b.disabled = true; say("Checking…", "जाँच हो रही है…");
+      const r = await post({ action: "otp_verify", email, code: f2.code.value.trim() });
+      b.disabled = false;
+      if (!r.ok) { const m = ERR[r.error] || ERR.net; say(m[0], m[1], true); if (r.error === "expired" || r.error === "too_many") step(1); return; }
+      const d = { email, url: r.url };
+      try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch (err) { /* ignore */ }
+      showDone(d);
+    });
+    el.querySelector(".change-email").addEventListener("click", (e) => { e.preventDefault(); step(1); f1.email.focus(); });
   };
 
   /* ---------- FEES ---------- */

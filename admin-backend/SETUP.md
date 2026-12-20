@@ -136,6 +136,19 @@ Done ✅
 | Hostel | Boys only: the Admin Panel refuses hostel for a girl student. |
 | Editing the sheet directly | Possible, but prefer the Admin Panel. Never change the **first row** (column names) or the `lastStudentNo` / `lastReceiptNo` settings. |
 
+## Email OTP for the admission form
+
+Parents must verify their email before they get the admission form:
+**Admissions → Apply Online → email → 6-digit code → "Open Admission Form"** (opens the Google Form with the
+email and a verification number already filled in). In **Admin Panel → Admission Requests**, each application shows
+**✔ Email verified** or **⚠ Not verified** (someone opened the form another way: call the parent to confirm).
+
+- Codes are sent free from the trust Gmail. Limit: about **100 emails a day** (Google's free limit), which is plenty for admissions.
+- A code is valid 10 minutes; max 3 codes per email per hour and 5 wrong tries.
+- Turning admissions off (**Settings → Admissions open? → No**) also stops new codes.
+- The `setup` function adds two questions at the top of the Google Form: *Parent's email* and *Verification number*.
+  Do not delete or rename them.
+
 ## Updating the code later
 
 If a new version of `Code.gs` / `Admin.html` is pushed to GitHub:

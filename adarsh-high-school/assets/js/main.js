@@ -88,6 +88,7 @@
     ["academics.html", "Academics", "शैक्षणिक"],
     ["admissions.html", "Admissions", "प्रवेश"],
     ["fees.html", "Fees", "शुल्क"],
+    ["faculty.html", "Faculty", "शिक्षकगण"],
     ["notices.html", "Notices", "सूचनाएँ"],
     ["gallery.html", "Gallery", "गैलरी"],
     ["contact.html", "Contact", "संपर्क"]
@@ -149,7 +150,6 @@
           </div>
           <div><h3>${bi("Quick Links", "त्वरित लिंक")}</h3><ul>
             ${NAV.slice(1).map(([h, en, hi]) => `<li><a href="${h}">${bi(en, hi)}</a></li>`).join("")}
-            <li><a href="faculty.html">${bi("Our Teachers", "हमारे शिक्षक")}</a></li>
             <li><a href="notices.html#exams">${bi("Exam Date Sheet", "परीक्षा कार्यक्रम")}</a></li>
             <li><a href="disclosure.html">${bi("Public Disclosure", "सार्वजनिक प्रकटीकरण")}</a></li>
             <span data-render="footerpages"></span></ul></div>

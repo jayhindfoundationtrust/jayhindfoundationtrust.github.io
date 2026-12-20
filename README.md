@@ -31,7 +31,7 @@ Changes appear on the website within about **5 minutes**. / बदलाव ल�
 | Upload syllabus, results, fee list (PDF / Excel) / फ़ाइल अपलोड | **PDF / Excel Files → Add new** → choose category → upload |
 | Add photos / फोटो जोड़ने हैं | **Photo Gallery → New album** → open it → *Upload photos* (select many at once) |
 | Add a new section or page / नया अनुभाग या पेज | **Website Sections → Add new** → *Home page* or *Separate page* |
-| See online admission forms / ऑनलाइन आवेदन देखें | **Admission Requests** → *Add as student* |
+| See online admission forms / ऑनलाइन आवेदन देखें | **Admission Requests** → check **✔ Email verified** → *Add as student* |
 | Add a student (gets a permanent ID) / विद्यार्थी जोड़ें | **Students → Add student** → note the **Student ID** (e.g. `AHS-2027-0001`) and give it to the parents |
 | Take fees and print receipt / शुल्क जमा व रसीद | **Fee Payments → Record payment** → choose student → amount → *Save & print receipt* |
 | See a student's dues / बकाया देखें | **Students → 🧾 Fees** (month-wise: paid / part paid / due / overdue; printable) |
@@ -40,7 +40,7 @@ Changes appear on the website within about **5 minutes**. / बदलाव ल�
 | Give a teacher access / किसी को एक्सेस देना | **Settings → Admins → Add admin** (main admin only) |
 
 **What parents and students see on the website**
-- **Apply Now** → *Admissions* page → class-wise online form (Google Form).
+- **Apply Now** → *Admissions* page → verify email with a 6-digit code → **Open Admission Form** (class-wise Google Form, opens in a new tab).
 - **Fees** page → fee structure table, a **fee calculator** (class + new/old student + boys' hostel + transport route + from month → to month), and **My Fee Status**: Student ID + date of birth → total, paid, balance, month-wise status and receipts.
 - **Notices** page → notices, events, downloads and the **exam date sheet** (filter by class).
 - Sections/pages you create appear on the home page and/or in the footer.
