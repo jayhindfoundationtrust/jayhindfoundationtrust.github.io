@@ -4,12 +4,12 @@ This one repository holds **two websites**:
 
 | Website | Folder | Address (after publishing) |
 |---|---|---|
-| Jayhind Foundation Trust | top folder | `https://<project-name>.pages.dev/` |
-| Adarsh High School | `adarsh-high-school/` | `https://<project-name>.pages.dev/adarsh-high-school/` |
+| Jayhind Foundation Trust | top folder | `https://jayhindfoundationtrust.github.io/` |
+| Adarsh High School | `adarsh-high-school/` | `https://jayhindfoundationtrust.github.io/adarsh-high-school/` |
 
 The trust website links to the school website (home page, the **Activities** menu and the footer), and the school website links back to the trust.
 
-**Cost: ₹0 a year.** The code lives in a **private** GitHub repository and is published free through **Cloudflare Pages**. A domain name such as `jayhindtrust.in` is optional (about ₹600–1,000 a year).
+**Cost: ₹0 a year.** Hosted free on **GitHub Pages** from the repository `jayhindfoundationtrust/jayhindfoundationtrust.github.io`. A domain name such as `jayhindtrust.in` is optional (about ₹600–1,000 a year).
 
 **Languages:** both websites are fully **bilingual: Hindi (default) and English**. Visitors switch with the **"English / हिंदी"** button in the header. See section 2A.
 
@@ -87,7 +87,7 @@ Always change **both**. The website shows only the selected language.
 Visitors' choice is remembered, and it carries over between the trust and school sites.
 
 **Link in a fixed language:** add `?lang=en` or `?lang=hi` to any address, e.g.
-`https://<project-name>.pages.dev/adarsh-high-school/?lang=en`. This is useful for WhatsApp messages.
+`https://jayhindfoundationtrust.github.io/adarsh-high-school/?lang=en`. This is useful for WhatsApp messages.
 
 **Typing Hindi:** use Google Input Tools / the Gboard Hindi keyboard, or type in Google Translate and copy.
 
@@ -226,28 +226,31 @@ For events, do the same with columns `date | title | details` and `eventsSheetCs
 
 ---
 
-## 7. Publishing: Cloudflare Pages (free, works with a PRIVATE repo)
+## 7. Publishing on GitHub Pages (free)
 
-GitHub Pages only works with **public** repositories on the free plan, so we use **Cloudflare Pages**, which is free, has no bandwidth limit, includes HTTPS, and can read a private GitHub repository.
+GitHub Pages is free **only for public repositories**. The website is public anyway, and this repository contains only the website files. Never put passwords, bank details or students' personal data in it.
 
-**One-time setup (about 10 minutes):**
-1. Go to https://dash.cloudflare.com/sign-up and sign up with the **trust Gmail**.
-2. In the left menu: **Workers & Pages** → **Create** → choose the **Pages** option → **Connect to Git** (the button names may differ slightly).
-3. Click **Connect GitHub** → sign in as the trust GitHub account → choose **Only select repositories** → select `jayhind-foundation-website` → Install.
-4. Select the repository → **Begin setup**:
-   - **Project name:** e.g. `jayhindfoundationtrust`. This becomes the address `https://jayhindfoundationtrust.pages.dev`.
-   - **Production branch:** `main`
-   - **Framework preset:** `None`
-   - **Build command:** *(leave empty)*
-   - **Build output directory:** *(leave empty, or `/`)*
-5. **Save and Deploy.** The site will be live in about 1 minute.
+**One-time setup (5 minutes):**
+1. Open https://github.com/jayhindfoundationtrust/jayhindfoundationtrust.github.io
+2. **Settings** → scroll to the bottom (**Danger Zone**) → **Change repository visibility** → **Make public** → confirm.
+3. **Settings** → **Pages** (left menu):
+   - **Source:** `Deploy from a branch`
+   - **Branch:** `main` and folder `/ (root)` → **Save**
+4. Wait 1–2 minutes. The site is live at:
+   - Trust: **https://jayhindfoundationtrust.github.io/**
+   - School: **https://jayhindfoundationtrust.github.io/adarsh-high-school/**
 
-After this, **every change committed to GitHub is published automatically.**
+After this, **every change committed to GitHub goes live automatically** within a minute or two (see **Actions** tab for progress).
 
-The school site will be at `https://<project-name>.pages.dev/adarsh-high-school/`.
+> The repository **must** keep the name `jayhindfoundationtrust.github.io` (same as the GitHub username) for this short address to work. If the username is ever changed, rename the repository to match.
+>
+> The empty file `.nojekyll` tells GitHub to publish the files exactly as they are. Do not delete it.
 
 ### Later: own domain (optional, ~₹600–1,000 a year)
-Buy e.g. `jayhindtrust.in`, then in Cloudflare Pages → your project → **Custom domains** → add it and follow the steps. HTTPS is automatic. No changes are needed in the website files because all links are relative.
+Buy e.g. `jayhindtrust.in`, then **Settings → Pages → Custom domain**, enter it, and add the DNS records GitHub shows at your domain seller. Tick **Enforce HTTPS**. No changes are needed in the website files because all links are relative.
+
+### Alternative: keep the repository private
+Cloudflare Pages (free) can publish from a private repository: dash.cloudflare.com → Workers & Pages → Create → Pages → Connect to Git → select this repository → Framework: None, build command empty → Deploy.
 
 ---
 
@@ -268,7 +271,7 @@ Search for `[` in the two `content.js` files and in the `.html` files to find ev
 
 **Trust** (`assets/js/content.js`)
 - [ ] Year founded, founder's name
-- [ ] Phone, full address (Mahoba district assumed; please confirm). The map appears automatically once the address is filled in
+- [x] Phone and address (Pahariya, Panwari, Mahoba 210429)
 - [ ] Trustees' names, roles and photos
 - [ ] Registration no., PAN, 12A, 80G, NGO Darpan ID (or remove rows)
 - [ ] Bank / UPI details are intentionally **not shown** (decision: share privately on request)
@@ -280,10 +283,12 @@ Search for `[` in the two `content.js` files and in the `.html` files to find ev
 
 **School** (`adarsh-high-school/assets/js/content.js`)
 - [ ] Year established, recognition (मान्यता) no., UP Board school code, UDISE+ code
-- [ ] Confirm classes (currently "Class 1 to 10")
-- [ ] Exact village & PIN in the address (Block Panwari, District Mahoba is filled in); exact `mapQuery`
+- [x] Classes: 1 to 10
+- [x] Address: Village & Post Pahariya, Block Panwari, District Mahoba – 210429
+- [ ] School email is temporary (`skaavi36@gmail.com`); change it in `content.js` later
 - [ ] School timings (summer / winter if different)
-- [ ] Hostel details (boys / girls, warden, meals) and transport routes (`about.html`, section "Hostel & Transport")
+- [x] Hostel: boys only
+- [ ] Check hostel facilities (warden, meals) and transport routes in `about.html`
 - [ ] Principal's name and photo, principal's message (`about.html`)
 - [ ] School phone, email, address
 - [ ] Real notices and events (remove the "(sample notice)" ones)
@@ -301,3 +306,5 @@ Search for `[` in the two `content.js` files and in the `.html` files to find ev
 - GitHub and Google accounts: 2-step verification **ON**; keep the recovery codes with the trust office.
 - Keep the repository **private**. Never commit passwords, student phone numbers, Aadhaar numbers or other personal data, because the **website itself is public**.
 - Add a second trusted person as a collaborator (GitHub repo → Settings → Collaborators) so the site never depends on one person.
+
+**Numbers marked `XXXXX` / `XX`** (year, registration, 12A/80G, UDISE, recognition, stats) are deliberately left for you to fill in. Search for `XX` in the `content.js` files.
