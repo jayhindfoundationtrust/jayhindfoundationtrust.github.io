@@ -78,9 +78,14 @@ function setup() {
   if (!ss) throw new Error('Open this script from the Google Sheet (Extensions → Apps Script) and run again.');
   var props = PropertiesService.getScriptProperties();
   props.setProperty('SSID', ss.getId());
+  _ss = ss; _cache = {}; // use this one spreadsheet object everywhere during setup
   props.setProperty('OWNER', Session.getEffectiveUser().getEmail().toLowerCase());
 
   Object.keys(SHEETS).forEach(function (name) { ensureSheet_(ss, name, SHEETS[name]); });
+
+  // remove the default empty "Sheet1" (done early, before anything else reads the sheets)
+  var s1 = ss.getSheetByName('Sheet1');
+  if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) { ss.deleteSheet(s1); SpreadsheetApp.flush(); }
 
   // default settings (only adds missing keys)
   var settings = readRows_('Settings');
@@ -103,10 +108,7 @@ function setup() {
   // Admission Google Form
   if (!getSetting_('admissionFormId')) createAdmissionForm_();
 
-  // remove the default empty "Sheet1"
-  var s1 = ss.getSheetByName('Sheet1');
-  if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) ss.deleteSheet(s1);
-
+  _ss = null; _cache = {}; // re-read after the form added its responses tab
   bumpVersion_();
   Logger.log('Setup complete. Admission form: ' + getSetting_('admissionFormUrl'));
   return 'OK';
@@ -812,6 +814,7 @@ function createAdmissionForm_() {
   setSetting_('admissionFormUrl', form.getPublishedUrl());
   setSetting_('admissionFormEditUrl', form.getEditUrl());
   SpreadsheetApp.flush();
+  _ss = null; _cache = {};
   // rename the responses tab
   ss_().getSheets().forEach(function (sh) {
     try { if (sh.getFormUrl() && sh.getFormUrl().indexOf(form.getId()) >= 0) sh.setName('Admission Requests'); } catch (e) { /* ignore */ }
