@@ -162,6 +162,9 @@
       return;
     }
     const emb = u.replace(/\/viewform.*$/, "/viewform") + (/\/viewform$/.test(u.replace(/\/viewform.*$/, "/viewform")) ? "?embedded=true" : "");
+    // keep the form that is already showing (do not reload it while a parent is typing)
+    if (el.dataset.formSrc === emb && el.querySelector("iframe")) return;
+    el.dataset.formSrc = emb;
     el.innerHTML = `<div class="form-frame"><iframe src="${esc(emb)}" title="Admission form">Loading…</iframe></div>
       <p class="form-alt">${bi("Form not loading?", "फ़ॉर्म नहीं खुल रहा?")} <a href="${esc(u)}" target="_blank" rel="noopener">${bi("Open the form in a new tab", "फ़ॉर्म नए टैब में खोलें")}</a></p>`;
   };
@@ -212,6 +215,9 @@
   R.feecalc = function (el) {
     if (!feeReady(el)) return;
     const F = S.fees;
+    const sig = JSON.stringify(F) + A.getLang();
+    if (el.dataset.sig === sig) return;          // same fees: keep the visitor's choices
+    el.dataset.sig = sig;
     const months = window.monthsBetween(F.sessionStart, F.sessionEnd);
     const opt = (v, t, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${t}</option>`;
     const hi = A.getLang() === "hi";
@@ -237,6 +243,7 @@
   function ymTextPlain(m, hi) { const p = String(m).split("-"); return (hi ? MONTHS_HI : MONTHS)[p[1] - 1] + " " + p[0]; }
 
   R.feecheck = function (el) {
+    if (el.dataset.ready) return;                // never wipe a typed ID or a shown result
     if (!API) {
       el.innerHTML = `<p class="live-empty">${icon("info")}${bi("Online fee status will be available soon. Please contact the school office.", "ऑनलाइन शुल्क स्थिति जल्द उपलब्ध होगी। कृपया विद्यालय कार्यालय से संपर्क करें।")}</p>`;
       return;
@@ -248,6 +255,7 @@
       </form>
       <p class="fee-help">${bi("The Student ID is printed on your fee receipt. Ask the school office if you do not have it.", "विद्यार्थी आईडी आपकी शुल्क रसीद पर छपी है। न होने पर विद्यालय कार्यालय से पूछें।")}</p>
       <div class="fee-result" aria-live="polite"></div>`;
+    el.dataset.ready = "1";
     const form = el.querySelector("form"), out = el.querySelector(".fee-result");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
