@@ -87,7 +87,7 @@
     ["about.html", "About Us", "हमारे बारे में"],
     ["academics.html", "Academics", "शैक्षणिक"],
     ["admissions.html", "Admissions", "प्रवेश"],
-    ["faculty.html", "Faculty", "शिक्षकगण"],
+    ["fees.html", "Fees", "शुल्क"],
     ["notices.html", "Notices", "सूचनाएँ"],
     ["gallery.html", "Gallery", "गैलरी"],
     ["contact.html", "Contact", "संपर्क"]
@@ -114,7 +114,7 @@
           <span class="brand-text"><strong>${V("name")}</strong><small>${V("board")} · ${bi("Estd.", "स्थापना")} ${esc(S.established)}</small></span>
         </a>
         <nav id="main-nav" class="main-nav" aria-label="Main">${links}
-          <a class="btn btn-gold nav-cta" href="admissions.html">${bi("Apply Now", "आवेदन करें")}</a>
+          <a class="btn btn-gold nav-cta" href="admissions.html#apply">${bi("Apply Now", "आवेदन करें")}</a>
         </nav>
         <div class="header-actions">
           <button class="lang-switch" type="button"></button>
@@ -149,7 +149,10 @@
           </div>
           <div><h3>${bi("Quick Links", "त्वरित लिंक")}</h3><ul>
             ${NAV.slice(1).map(([h, en, hi]) => `<li><a href="${h}">${bi(en, hi)}</a></li>`).join("")}
-            <li><a href="disclosure.html">${bi("Public Disclosure", "सार्वजनिक प्रकटीकरण")}</a></li></ul></div>
+            <li><a href="faculty.html">${bi("Our Teachers", "हमारे शिक्षक")}</a></li>
+            <li><a href="notices.html#exams">${bi("Exam Date Sheet", "परीक्षा कार्यक्रम")}</a></li>
+            <li><a href="disclosure.html">${bi("Public Disclosure", "सार्वजनिक प्रकटीकरण")}</a></li>
+            <span data-render="footerpages"></span></ul></div>
           <div><h3>${bi("Contact", "संपर्क")}</h3><ul class="contact-lines">
             <li>${icon("pin")}<span>${V("address")}</span></li>
             <li>${icon("phone")}<span><a href="${tel(S.phone)}">${esc(S.phone)}</a>${S.phone2 ? `, <a href="${tel(S.phone2)}">${esc(S.phone2)}</a>` : ""}</span></li>
@@ -162,7 +165,7 @@
         </div>
         <div class="footer-bottom"><div class="container">
           <span>© ${new Date().getFullYear()} ${V("name")}. ${bi("All rights reserved.", "सर्वाधिकार सुरक्षित।")}</span>
-          <span>${bi("A unit of " + esc(S.trustName), esc(S.trustName_hi) + " की एक इकाई")}</span>
+          <span>${bi("A unit of " + esc(S.trustName), esc(S.trustName_hi) + " की एक इकाई")}<span data-render="adminlink"></span></span>
         </div></div>
       </footer>`;
   }
@@ -172,7 +175,8 @@
     document.querySelectorAll("[data-site]").forEach((el) => { el.innerHTML = V(el.dataset.site); });
     document.querySelectorAll("[data-site-href]").forEach((el) => {
       const u = S[el.dataset.siteHref] || el.dataset.fallback || "";
-      if (!u) { el.hidden = true; return; }
+      el.hidden = !u;
+      if (!u) return;
       el.href = u;
       if (isExternal(u)) { el.target = "_blank"; el.rel = "noopener"; }
     });
@@ -306,6 +310,9 @@
     } catch (e) { console.warn("Could not load Google Sheet for", key, e); }
     return false;
   }
+
+  /* ---------- shared with live.js (admin-panel data) ---------- */
+  window.AHS = { S, R, bi, L, V, esc, fmtDate, parseDate, icon, linkAttrs, isExternal, initials, renderAll, fillValues, MONTHS, MONTHS_HI, getLang };
 
   /* ---------- start ---------- */
   renderHeader();

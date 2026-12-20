@@ -1,0 +1,864 @@
+/* =====================================================================
+   Jayhind Foundation Trust · Adarsh High School: Website Admin Backend
+   ---------------------------------------------------------------------
+   Google Apps Script, bound to the Google Sheet "Jayhind Website Data".
+   It provides:
+     1. The ADMIN PANEL (Admin.html): staff log in with Google.
+     2. A small DATA SERVICE that the website reads (notices, gallery,
+        exams, fees, sections) and the student fee lookup.
+   Storage: Google Sheets (data) + Google Drive (files & photos). Cost: ₹0.
+
+   Setup: see admin-backend/SETUP.md. Run setup() once, then deploy.
+   You do not need to change anything in this file.
+   ===================================================================== */
+
+var APP_VERSION = '1.0';
+var TZ = 'Asia/Kolkata';
+
+/* ---------- Sheet layouts (first row = these column keys) ---------- */
+var SHEETS = {
+  Settings:     ['key', 'value', 'note'],
+  Notices:      ['id', 'date', 'title', 'title_hi', 'tag', 'tag_hi', 'link', 'fileId', 'site', 'visible', 'createdOn'],
+  Events:       ['id', 'date', 'title', 'title_hi', 'details', 'details_hi', 'site', 'visible'],
+  Exams:        ['id', 'exam', 'exam_hi', 'class', 'date', 'subject', 'subject_hi', 'time', 'visible'],
+  Downloads:    ['id', 'date', 'title', 'title_hi', 'category', 'link', 'fileId', 'site', 'visible'],
+  Albums:       ['id', 'title', 'title_hi', 'date', 'site', 'folderId', 'coverId', 'visible', 'order'],
+  Photos:       ['id', 'albumId', 'fileId', 'caption', 'order', 'createdOn'],
+  Sections:     ['id', 'title', 'title_hi', 'body', 'body_hi', 'imageId', 'buttonText', 'buttonText_hi', 'buttonLink', 'placement', 'site', 'order', 'visible', 'slug'],
+  FeeStructure: ['class', 'admission', 'tuition', 'exam', 'annual', 'other', 'note'],
+  Transport:    ['id', 'route', 'route_hi', 'monthly', 'visible'],
+  Students:     ['id', 'name', 'father', 'mother', 'dob', 'gender', 'class', 'section', 'mobile', 'address', 'hostel', 'route',
+                 'feeFrom', 'feeTo', 'newAdmission', 'concession', 'concessionNote', 'session', 'status', 'formRow', 'notes', 'createdOn', 'updatedOn'],
+  Payments:     ['receipt', 'date', 'studentId', 'session', 'amount', 'mode', 'head', 'remarks', 'status', 'enteredBy', 'createdOn']
+};
+var KEY_COL = { Settings: 'key', FeeStructure: 'class', Payments: 'receipt' }; // default key column is "id"
+var EDITABLE = ['Notices', 'Events', 'Exams', 'Downloads', 'Albums', 'Sections', 'Transport', 'Students', 'Payments'];
+
+var DEFAULT_SETTINGS = [
+  ['schoolName', 'Adarsh High School', 'Shown on receipts'],
+  ['schoolName_hi', 'आदर्श हाई स्कूल', ''],
+  ['schoolAddress', 'Village & Post Pahariya, Block Panwari, District Mahoba (UP) – 210429', 'Shown on receipts'],
+  ['schoolPhone', '+91 94502 74153', 'Shown on receipts'],
+  ['session', '2027-28', 'Current academic session'],
+  ['sessionStart', '2027-04', 'First month of fees (YYYY-MM)'],
+  ['sessionEnd', '2028-03', 'Last month of fees (YYYY-MM)'],
+  ['admissionsOpen', 'Yes', 'Yes / No'],
+  ['admissionsText', 'Admissions open for session 2027–28', ''],
+  ['admissionsText_hi', 'सत्र 2027–28 के लिए प्रवेश प्रारंभ', ''],
+  ['admissionFormUrl', '', 'Filled automatically by setup()'],
+  ['admissionFormEditUrl', '', 'Filled automatically by setup()'],
+  ['admissionFormId', '', 'Filled automatically by setup()'],
+  ['hostelMonthly', '0', 'Boys hostel fee per month (₹)'],
+  ['hostelOneTime', '0', 'Hostel admission / security, one-time (₹)'],
+  ['hostelNote', 'Hostel is available for boys only.', ''],
+  ['hostelNote_hi', 'छात्रावास केवल छात्रों (बालकों) के लिए उपलब्ध है।', ''],
+  ['feeNote', 'Fees are payable at the school office. Please keep your receipt.', ''],
+  ['feeNote_hi', 'शुल्क विद्यालय कार्यालय में जमा करें। कृपया रसीद संभाल कर रखें।', ''],
+  ['studentIdPrefix', 'AHS', 'Student IDs look like AHS-2027-0001'],
+  ['lastStudentNo', '0', 'Do not edit: used for unique student IDs'],
+  ['lastReceiptNo', '0', 'Do not edit: used for receipt numbers'],
+  ['admins', '', 'Extra admin Gmail addresses, comma separated (managed from the Admin Panel)'],
+  ['folderId', '', 'Google Drive folder for website files (filled by setup)'],
+  ['websiteUrl', 'https://jayhindfoundationtrust.github.io/adarsh-high-school/index.html', '']
+];
+
+var FEE_HEADS = [
+  ['admission', 'Admission fee (one-time, new students)', 'प्रवेश शुल्क (एकमुश्त, नए विद्यार्थी)'],
+  ['tuition', 'Tuition fee (per month)', 'शिक्षण शुल्क (प्रति माह)'],
+  ['exam', 'Exam fee (per year)', 'परीक्षा शुल्क (वार्षिक)'],
+  ['annual', 'Annual charges (per year)', 'वार्षिक शुल्क'],
+  ['other', 'Other charges (per year)', 'अन्य शुल्क (वार्षिक)']
+];
+
+/* =====================================================================
+   SETUP: run once from the Apps Script editor (Run ▶ setup)
+   ===================================================================== */
+function setup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('Open this script from the Google Sheet (Extensions → Apps Script) and run again.');
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('SSID', ss.getId());
+  props.setProperty('OWNER', Session.getEffectiveUser().getEmail().toLowerCase());
+
+  Object.keys(SHEETS).forEach(function (name) { ensureSheet_(ss, name, SHEETS[name]); });
+
+  // default settings (only adds missing keys)
+  var settings = readRows_('Settings');
+  var have = {};
+  settings.forEach(function (r) { have[r.key] = true; });
+  DEFAULT_SETTINGS.forEach(function (d) { if (!have[d[0]]) appendRow_('Settings', { key: d[0], value: d[1], note: d[2] }); });
+
+  // fee structure rows for class 1..10
+  if (readRows_('FeeStructure').length === 0) {
+    for (var c = 1; c <= 10; c++) appendRow_('FeeStructure', { 'class': String(c), admission: '0', tuition: '0', exam: '0', annual: '0', other: '0', note: '' });
+  }
+  if (readRows_('Transport').length === 0) {
+    appendRow_('Transport', { id: newId_(), route: 'Route 1 – [village names]', route_hi: 'मार्ग 1 – [गाँवों के नाम]', monthly: '0', visible: 'Yes' });
+  }
+
+  // Drive folders
+  var folder = rootFolder_();
+  ['Notices', 'Downloads', 'Gallery', 'Sections'].forEach(function (n) { subFolder_(folder, n); });
+
+  // Admission Google Form
+  if (!getSetting_('admissionFormId')) createAdmissionForm_();
+
+  // remove the default empty "Sheet1"
+  var s1 = ss.getSheetByName('Sheet1');
+  if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) ss.deleteSheet(s1);
+
+  bumpVersion_();
+  Logger.log('Setup complete. Admission form: ' + getSetting_('admissionFormUrl'));
+  return 'OK';
+}
+
+function ensureSheet_(ss, name, cols) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  var head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  if (!head[0]) {
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#0f2c52').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  } else {
+    cols.forEach(function (c) { // add any new columns at the end
+      if (head.indexOf(c) < 0) { var n = sh.getLastColumn() + 1; sh.getRange(1, n).setValue(c).setFontWeight('bold').setBackground('#0f2c52').setFontColor('#ffffff'); }
+    });
+  }
+  sh.getRange(1, 1, sh.getMaxRows(), Math.max(sh.getLastColumn(), cols.length)).setNumberFormat('@'); // keep everything as plain text
+  return sh;
+}
+
+/* =====================================================================
+   WEB ENTRY POINTS
+   ===================================================================== */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.action === 'data') return json_(publicData_());
+  if (p.action === 'ping') return json_({ ok: true, version: APP_VERSION });
+  return adminPage_();
+}
+
+function doPost(e) {
+  var body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
+  if (body.action === 'fee') return json_(feeLookup_(body.id, body.dob));
+  return json_({ ok: false, error: 'unknown_action' });
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function adminPage_() {
+  var me = currentEmail_();
+  if (!isAdmin_()) {
+    var t = HtmlService.createHtmlOutput(
+      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:60px auto;padding:24px;border:1px solid #ddd;border-radius:12px">' +
+      '<h2 style="color:#0f2c52">Admin Panel – Access needed</h2>' +
+      '<p>' + (me ? 'You are signed in as <b>' + me + '</b>, which is not an admin.' : 'Please open the <b>Admin Panel link</b> (not the website data link) and sign in with your Google account.') + '</p>' +
+      '<p>Ask the main admin to add your Gmail address in <b>Admin Panel → Settings → Admins</b>.</p>' +
+      '<hr><p>आप इस पैनल के एडमिन नहीं हैं। मुख्य एडमिन से अपना Gmail पता <b>Settings → Admins</b> में जुड़वाएँ।</p></div>');
+    return t.setTitle('Admin Panel');
+  }
+  return HtmlService.createTemplateFromFile('Admin').evaluate()
+    .setTitle('Admin Panel – Adarsh High School')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
+function currentEmail_() { return String(Session.getActiveUser().getEmail() || '').toLowerCase(); }
+function ownerEmail_() { return String(PropertiesService.getScriptProperties().getProperty('OWNER') || '').toLowerCase(); }
+function adminList_() {
+  return String(getSetting_('admins') || '').split(/[,;\s]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(String);
+}
+function isAdmin_() {
+  var me = currentEmail_();
+  if (!me) return false;
+  if (me === ownerEmail_()) return true;
+  try { return adminList_().indexOf(me) >= 0; } catch (e) { return false; } // no access to the sheet = not an admin
+}
+function requireAdmin_() { if (!isAdmin_()) throw new Error('Not authorised. Please sign in with an admin Google account.'); }
+function requireOwner_() { if (currentEmail_() !== ownerEmail_()) throw new Error('Only the main admin (' + ownerEmail_() + ') can do this.'); }
+
+/* =====================================================================
+   SHEET HELPERS
+   ===================================================================== */
+var _ss = null, _cache = {};
+function ss_() {
+  if (_ss) return _ss;
+  var id = PropertiesService.getScriptProperties().getProperty('SSID');
+  _ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  return _ss;
+}
+function sheet_(name) {
+  var sh = ss_().getSheetByName(name);
+  if (!sh) throw new Error('Sheet "' + name + '" is missing. Run setup() again.');
+  return sh;
+}
+function cellStr_(v, key) {
+  if (v instanceof Date) {
+    if (/^(feeFrom|feeTo|sessionStart|sessionEnd)$/.test(key || '')) return Utilities.formatDate(v, TZ, 'yyyy-MM');
+    return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  }
+  return v === null || v === undefined ? '' : String(v);
+}
+function readRows_(name) {
+  if (_cache[name]) return _cache[name];
+  var sh = sheet_(name);
+  var last = sh.getLastRow(), cols = sh.getLastColumn();
+  if (last < 2 || cols < 1) return (_cache[name] = []);
+  var vals = sh.getRange(1, 1, last, cols).getValues();
+  var head = vals[0].map(String);
+  var out = [];
+  for (var i = 1; i < vals.length; i++) {
+    var o = {}, empty = true;
+    for (var j = 0; j < head.length; j++) { if (!head[j]) continue; o[head[j]] = cellStr_(vals[i][j], head[j]); if (o[head[j]] !== '') empty = false; }
+    if (!empty) { o._row = i + 1; out.push(o); }
+  }
+  return (_cache[name] = out);
+}
+function headers_(name) { var sh = sheet_(name); return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String); }
+function rowArray_(name, obj) { return headers_(name).map(function (h) { return obj[h] === undefined || obj[h] === null ? '' : String(obj[h]); }); }
+function appendRow_(name, obj) {
+  var sh = sheet_(name);
+  var row = rowArray_(name, obj);
+  var r = sh.getLastRow() + 1;
+  sh.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+  delete _cache[name];
+}
+function updateRow_(name, rowNo, obj) {
+  var sh = sheet_(name);
+  var row = rowArray_(name, obj);
+  sh.getRange(rowNo, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+  delete _cache[name];
+}
+function findRow_(name, key, value) {
+  var rows = readRows_(name);
+  for (var i = 0; i < rows.length; i++) if (String(rows[i][key]) === String(value)) return rows[i];
+  return null;
+}
+function getSetting_(key) { var r = findRow_('Settings', 'key', key); return r ? r.value : ''; }
+function setSetting_(key, value) {
+  var r = findRow_('Settings', 'key', key);
+  if (r) { r.value = String(value); updateRow_('Settings', r._row, r); }
+  else appendRow_('Settings', { key: key, value: String(value), note: '' });
+}
+function settingsObj_() { var o = {}; readRows_('Settings').forEach(function (r) { o[r.key] = r.value; }); return o; }
+function newId_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 10); }
+function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function clean_(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k.charAt(0) !== '_') c[k] = o[k]; }); return c; }
+function isYes_(v) { return /^(yes|y|true|1|हाँ)$/i.test(String(v || '').trim()); }
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function bumpVersion_() { CacheService.getScriptCache().remove('public_v1'); }
+
+/* ---------- Drive helpers ---------- */
+function rootFolder_() {
+  var id = getSetting_('folderId');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* recreate */ } }
+  var f = DriveApp.createFolder('Jayhind Website Files');
+  // keep it next to the spreadsheet
+  try { var parent = DriveApp.getFileById(ss_().getId()).getParents(); if (parent.hasNext()) f.moveTo(parent.next()); } catch (e) { /* ignore */ }
+  setSetting_('folderId', f.getId());
+  return f;
+}
+function subFolder_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+function fileUrl_(id) { return id ? 'https://drive.google.com/file/d/' + id + '/view' : ''; }
+function thumbUrl_(id, w) { return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 800) : ''; }
+
+/* =====================================================================
+   PUBLIC DATA (read by the website, cached for 5 minutes)
+   ===================================================================== */
+function publicData_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('public_v1');
+  if (hit) return JSON.parse(hit);
+  var vis = function (r) { return r.visible === '' || isYes_(r.visible); };
+  var s = settingsObj_();
+  var photos = readRows_('Photos');
+  var data = {
+    ok: true,
+    updated: now_(),
+    settings: {
+      session: s.session, sessionStart: s.sessionStart, sessionEnd: s.sessionEnd,
+      admissionsOpen: isYes_(s.admissionsOpen), admissionsText: s.admissionsText, admissionsText_hi: s.admissionsText_hi,
+      admissionFormUrl: s.admissionFormUrl, hostelNote: s.hostelNote, hostelNote_hi: s.hostelNote_hi,
+      feeNote: s.feeNote, feeNote_hi: s.feeNote_hi
+    },
+    notices: readRows_('Notices').filter(vis).map(function (r) {
+      return { date: r.date, title: r.title, title_hi: r.title_hi, tag: r.tag, tag_hi: r.tag_hi, link: r.link || fileUrl_(r.fileId), site: r.site || 'school' };
+    }),
+    events: readRows_('Events').filter(vis).map(function (r) {
+      return { date: r.date, title: r.title, title_hi: r.title_hi, details: r.details, details_hi: r.details_hi, site: r.site || 'school' };
+    }),
+    exams: readRows_('Exams').filter(vis).map(function (r) {
+      return { exam: r.exam, exam_hi: r.exam_hi, 'class': r['class'], date: r.date, subject: r.subject, subject_hi: r.subject_hi, time: r.time };
+    }),
+    downloads: readRows_('Downloads').filter(vis).map(function (r) {
+      return { date: r.date, title: r.title, title_hi: r.title_hi, category: r.category, link: r.link || fileUrl_(r.fileId), site: r.site || 'school' };
+    }),
+    albums: readRows_('Albums').filter(vis).sort(byOrder_).map(function (a) {
+      var ph = photos.filter(function (p) { return p.albumId === a.id; }).sort(byOrder_);
+      var cover = a.coverId || (ph[0] && ph[0].fileId) || '';
+      return {
+        id: a.id, title: a.title, title_hi: a.title_hi, date: a.date, site: a.site || 'school',
+        cover: cover, link: a.folderId ? 'https://drive.google.com/drive/folders/' + a.folderId : '',
+        photos: ph.map(function (p) { return { id: p.fileId, caption: p.caption }; })
+      };
+    }),
+    sections: readRows_('Sections').filter(vis).sort(byOrder_).map(function (r) {
+      return { slug: r.slug || r.id, title: r.title, title_hi: r.title_hi, body: r.body, body_hi: r.body_hi, image: r.imageId,
+        buttonText: r.buttonText, buttonText_hi: r.buttonText_hi, buttonLink: r.buttonLink, placement: r.placement || 'home', site: r.site || 'school' };
+    }),
+    fees: feeConfig_(s)
+  };
+  try { var str = JSON.stringify(data); if (str.length < 95000) cache.put('public_v1', str, 300); } catch (e) { /* too big to cache */ }
+  return data;
+}
+function byOrder_(a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); }
+
+function feeConfig_(s) {
+  s = s || settingsObj_();
+  return {
+    session: s.session, sessionStart: s.sessionStart, sessionEnd: s.sessionEnd,
+    hostelMonthly: Number(s.hostelMonthly) || 0, hostelOneTime: Number(s.hostelOneTime) || 0,
+    classes: readRows_('FeeStructure').map(function (r) {
+      return { 'class': r['class'], admission: Number(r.admission) || 0, tuition: Number(r.tuition) || 0, exam: Number(r.exam) || 0,
+        annual: Number(r.annual) || 0, other: Number(r.other) || 0, note: r.note };
+    }),
+    routes: readRows_('Transport').filter(function (r) { return r.visible === '' || isYes_(r.visible); })
+      .map(function (r) { return { id: r.id, route: r.route, route_hi: r.route_hi, monthly: Number(r.monthly) || 0 }; })
+  };
+}
+
+/* =====================================================================
+   FEE CALCULATION (same logic is used on the website calculator)
+   ===================================================================== */
+function monthsBetween(from, to) {
+  var out = [];
+  if (!/^\d{4}-\d{1,2}$/.test(from || '') || !/^\d{4}-\d{1,2}$/.test(to || '')) return out;
+  var a = from.split('-').map(Number), b = to.split('-').map(Number);
+  var y = a[0], m = a[1], guard = 0;
+  while ((y < b[0] || (y === b[0] && m <= b[1])) && guard++ < 36) {
+    out.push(y + '-' + (m < 10 ? '0' : '') + m);
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
+/**
+ * st:   { class, hostel, route, feeFrom, feeTo, newAdmission, concession }
+ * fees: feeConfig_() result
+ * payments: [{ amount, status, date, receipt, mode }]
+ */
+function feeStatement(st, fees, payments) {
+  var num = function (x) { return Number(String(x === undefined || x === null ? '' : x).replace(/[^\d.\-]/g, '')) || 0; };
+  var yes = function (v) { return /^(yes|y|true|1|हाँ)$/i.test(String(v || '').trim()); };
+  var cls = null;
+  (fees.classes || []).forEach(function (c) { if (String(c['class']) === String(st['class'])) cls = c; });
+  cls = cls || { admission: 0, tuition: 0, exam: 0, annual: 0, other: 0 };
+  var route = null;
+  (fees.routes || []).forEach(function (r) { if (st.route && (r.id === st.route || r.route === st.route)) route = r; });
+  var from = st.feeFrom || fees.sessionStart, to = st.feeTo || fees.sessionEnd;
+  var months = monthsBetween(from, to);
+  var n = months.length;
+  var hostel = yes(st.hostel), isNew = yes(st.newAdmission);
+  var monthly = { tuition: num(cls.tuition), hostel: hostel ? num(fees.hostelMonthly) : 0, transport: route ? num(route.monthly) : 0 };
+  var monthlyTotal = monthly.tuition + monthly.hostel + monthly.transport;
+
+  var once = [];
+  var add = function (arr, group, key, label, label_hi, amount) { if (amount) arr.push({ group: group, key: key, label: label, label_hi: label_hi, amount: amount }); };
+  if (isNew) add(once, 'school', 'admission', 'Admission fee (one-time)', 'प्रवेश शुल्क (एकमुश्त)', num(cls.admission));
+  add(once, 'school', 'exam', 'Exam fee (yearly)', 'परीक्षा शुल्क (वार्षिक)', num(cls.exam));
+  add(once, 'school', 'annual', 'Annual charges', 'वार्षिक शुल्क', num(cls.annual));
+  add(once, 'school', 'other', 'Other charges', 'अन्य शुल्क', num(cls.other));
+  if (hostel && isNew) add(once, 'hostel', 'hostelOneTime', 'Hostel admission (one-time)', 'छात्रावास प्रवेश शुल्क (एकमुश्त)', num(fees.hostelOneTime));
+
+  var lines = once.slice();
+  add(lines, 'school', 'tuition', 'Tuition fee', 'शिक्षण शुल्क', monthly.tuition * n);
+  add(lines, 'hostel', 'hostel', 'Hostel fee', 'छात्रावास शुल्क', monthly.hostel * n);
+  add(lines, 'transport', 'transport', 'Transport fee' + (route ? ' (' + route.route + ')' : ''), 'परिवहन शुल्क' + (route ? ' (' + (route.route_hi || route.route) + ')' : ''), monthly.transport * n);
+  lines.forEach(function (l) {
+    if (l.key === 'tuition' || l.key === 'hostel' || l.key === 'transport') { l.perMonth = monthly[l.key]; l.months = n; }
+  });
+  var concession = Math.abs(num(st.concession));
+  if (concession) lines.push({ group: 'school', key: 'concession', label: 'Concession / scholarship', label_hi: 'छूट / छात्रवृत्ति', amount: -concession });
+
+  var groups = { school: 0, hostel: 0, transport: 0 };
+  var total = 0;
+  lines.forEach(function (l) { groups[l.group] = (groups[l.group] || 0) + l.amount; total += l.amount; });
+
+  var valid = (payments || []).filter(function (p) { return String(p.status || '').toLowerCase() !== 'cancelled'; });
+  var paid = 0;
+  valid.forEach(function (p) { paid += num(p.amount); });
+
+  // Schedule: one row for one-time/yearly charges, then one row per month.
+  var onceTotal = 0;
+  once.forEach(function (l) { onceTotal += l.amount; });
+  var rows = [];
+  if (onceTotal) rows.push({ key: 'start', label: 'At admission / yearly charges', label_hi: 'प्रवेश / वार्षिक शुल्क', due: onceTotal });
+  months.forEach(function (m) { rows.push({ key: m, month: m, due: monthlyTotal }); });
+  // concession reduces the last rows first; payments fill from the first row
+  var c = concession;
+  for (var i = rows.length - 1; i >= 0 && c > 0; i--) { var d = Math.min(c, rows[i].due); rows[i].concession = d; c -= d; }
+  var left = paid;
+  rows.forEach(function (r) {
+    var need = r.due - (r.concession || 0);
+    var p = Math.max(0, Math.min(left, need));
+    left -= p;
+    r.net = need; r.paid = p; r.balance = need - p;
+    r.status = r.balance <= 0 ? 'paid' : (p > 0 ? 'partial' : 'due');
+  });
+
+  return {
+    from: from, to: to, months: n, monthly: monthly, monthlyTotal: monthlyTotal,
+    lines: lines, groups: groups, total: total, concession: concession,
+    paid: paid, balance: total - paid, advance: left > 0 ? left : 0,
+    rows: rows,
+    payments: valid.map(function (p) { return { receipt: p.receipt, date: p.date, amount: num(p.amount), mode: p.mode, head: p.head }; })
+  };
+}
+
+/* ---------- public student fee lookup (ID + date of birth) ---------- */
+function feeLookup_(id, dob) {
+  id = String(id || '').trim().toUpperCase();
+  dob = String(dob || '').trim();
+  if (!id || !dob) return { ok: false, error: 'missing' };
+  var cache = CacheService.getScriptCache();
+  var k = 'fail_' + id;
+  var fails = Number(cache.get(k) || 0);
+  if (fails >= 5) return { ok: false, error: 'locked' };
+  var st = findRow_('Students', 'id', id);
+  if (!st || normDate_(st.dob) !== normDate_(dob)) {
+    cache.put(k, String(fails + 1), 900);
+    return { ok: false, error: 'not_found' };
+  }
+  cache.remove(k);
+  var s = settingsObj_();
+  var session = st.session || s.session;
+  var pays = readRows_('Payments').filter(function (p) { return p.studentId === st.id && (p.session || session) === session; });
+  return {
+    ok: true,
+    student: { id: st.id, name: st.name, 'class': st['class'], section: st.section, hostel: st.hostel, route: st.route, session: session, status: st.status },
+    statement: feeStatement(st, feeConfig_(s), pays),
+    note: s.feeNote, note_hi: s.feeNote_hi, today: Utilities.formatDate(new Date(), TZ, 'yyyy-MM')
+  };
+}
+function normDate_(d) {
+  d = String(d || '').trim();
+  var m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(d);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(d);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  return d;
+}
+
+/* =====================================================================
+   ADMIN API (called from Admin.html with google.script.run)
+   ===================================================================== */
+function apiBootstrap() {
+  requireAdmin_();
+  var s = settingsObj_();
+  var lists = {};
+  EDITABLE.concat(['Photos', 'FeeStructure']).forEach(function (n) { lists[n] = readRows_(n).map(clean_); });
+  return {
+    me: currentEmail_(), owner: ownerEmail_(), isOwner: currentEmail_() === ownerEmail_(),
+    admins: adminList_(), settings: s, lists: lists, feeHeads: FEE_HEADS,
+    spreadsheetUrl: ss_().getUrl(), folderUrl: s.folderId ? 'https://drive.google.com/drive/folders/' + s.folderId : '',
+    today: today_(), version: APP_VERSION
+  };
+}
+
+function apiSave(name, obj) {
+  requireAdmin_();
+  if (EDITABLE.indexOf(name) < 0) throw new Error('Not editable: ' + name);
+  return withLock_(function () {
+    var key = KEY_COL[name] || 'id';
+    var o = {};
+    Object.keys(obj || {}).forEach(function (k) { if (SHEETS[name].indexOf(k) >= 0) o[k] = obj[k] === null || obj[k] === undefined ? '' : String(obj[k]).trim(); });
+    var existing = o[key] ? findRow_(name, key, o[key]) : null;
+
+    if (name === 'Students') {
+      if (!o.name) throw new Error('Student name is required.');
+      if (!o['class']) throw new Error('Class is required.');
+      if (/girl|female|बालिका/i.test(o.gender || '') && isYes_(o.hostel)) throw new Error('Hostel is available for boys only.');
+      o.updatedOn = now_();
+      if (!existing) { o.id = nextStudentId_(); o.createdOn = now_(); if (!o.session) o.session = getSetting_('session'); if (!o.status) o.status = 'Active'; }
+      else { o.id = existing.id; o.createdOn = existing.createdOn; } // ID never changes
+    } else if (name === 'Payments') {
+      if (existing) {
+        // only status / remarks of an existing receipt may change (cancel), amount is locked
+        existing.status = o.status || existing.status;
+        existing.remarks = o.remarks !== undefined ? o.remarks : existing.remarks;
+        updateRow_(name, existing._row, existing);
+        bumpVersion_();
+        return clean_(existing);
+      }
+      if (!o.studentId || !findRow_('Students', 'id', o.studentId)) throw new Error('Please choose a valid student.');
+      if (!(Number(o.amount) > 0)) throw new Error('Amount must be more than 0.');
+      o.receipt = nextReceiptNo_();
+      o.session = o.session || getSetting_('session');
+      o.date = o.date || today_();
+      o.status = 'Valid';
+      o.enteredBy = currentEmail_();
+      o.createdOn = now_();
+      appendRow_(name, o);
+      return o;
+    } else {
+      if (!o[key]) o[key] = newId_();
+      if (name === 'Notices' && !existing) o.createdOn = now_();
+      if (name === 'Sections') o.slug = o.slug || slug_(o.title) || o.id;
+      if (name === 'Albums' && !o.folderId) o.folderId = subFolder_(subFolder_(rootFolder_(), 'Gallery'), (o.title || 'Album') + ' – ' + o.id).getId();
+    }
+    if (existing) { var merged = clean_(existing); Object.keys(o).forEach(function (k) { merged[k] = o[k]; }); updateRow_(name, existing._row, merged); o = merged; }
+    else appendRow_(name, o);
+    bumpVersion_();
+    return o;
+  });
+}
+
+function apiDelete(name, id) {
+  requireAdmin_();
+  if (EDITABLE.indexOf(name) < 0 || name === 'Payments') throw new Error('Cannot delete from ' + name + '.');
+  if (name === 'Students') throw new Error('Students are never deleted (their ID is permanent). Set status to "Left" instead.');
+  return withLock_(function () {
+    var key = KEY_COL[name] || 'id';
+    var row = findRow_(name, key, id);
+    if (!row) return true;
+    if (name === 'Albums') {
+      readRows_('Photos').filter(function (p) { return p.albumId === id; }).reverse().forEach(function (p) { trashFile_(p.fileId); sheet_('Photos').deleteRow(p._row); delete _cache.Photos; });
+      if (row.folderId) { try { DriveApp.getFolderById(row.folderId).setTrashed(true); } catch (e) { /* ignore */ } }
+      row = findRow_(name, key, id);
+    }
+    if (row.fileId) trashFile_(row.fileId);
+    if (row.imageId) trashFile_(row.imageId);
+    sheet_(name).deleteRow(row._row);
+    delete _cache[name];
+    bumpVersion_();
+    return true;
+  });
+}
+
+function apiSaveGrid(name, rows) {
+  requireAdmin_();
+  if (['FeeStructure'].indexOf(name) < 0) throw new Error('Not a grid: ' + name);
+  return withLock_(function () {
+    (rows || []).forEach(function (r) {
+      var ex = findRow_(name, 'class', r['class']);
+      var o = {};
+      SHEETS[name].forEach(function (k) { o[k] = r[k] === undefined ? (ex ? ex[k] : '') : String(r[k]); });
+      if (ex) updateRow_(name, ex._row, o); else appendRow_(name, o);
+    });
+    bumpVersion_();
+    return readRows_(name).map(clean_);
+  });
+}
+
+var SETTING_KEYS = ['session', 'sessionStart', 'sessionEnd', 'admissionsOpen', 'admissionsText', 'admissionsText_hi', 'admissionFormUrl',
+  'hostelMonthly', 'hostelOneTime', 'hostelNote', 'hostelNote_hi', 'feeNote', 'feeNote_hi', 'schoolName', 'schoolName_hi',
+  'schoolAddress', 'schoolPhone', 'websiteUrl', 'studentIdPrefix'];
+function apiSaveSettings(obj) {
+  requireAdmin_();
+  return withLock_(function () {
+    Object.keys(obj || {}).forEach(function (k) { if (SETTING_KEYS.indexOf(k) >= 0) setSetting_(k, obj[k]); });
+    bumpVersion_();
+    return settingsObj_();
+  });
+}
+
+function apiAddAdmin(email) {
+  requireOwner_();
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Please enter a valid Gmail address.');
+  var list = adminList_();
+  if (list.indexOf(email) < 0) list.push(email);
+  setSetting_('admins', list.join(', '));
+  DriveApp.getFileById(ss_().getId()).addEditor(email);
+  rootFolder_().addEditor(email);
+  return list;
+}
+function apiRemoveAdmin(email) {
+  requireOwner_();
+  email = String(email || '').trim().toLowerCase();
+  var list = adminList_().filter(function (e) { return e !== email; });
+  setSetting_('admins', list.join(', '));
+  try { DriveApp.getFileById(ss_().getId()).removeEditor(email); } catch (e) { /* ignore */ }
+  try { rootFolder_().removeEditor(email); } catch (e) { /* ignore */ }
+  return list;
+}
+
+/* ---------- uploads ---------- */
+function apiUpload(kind, name, mime, base64) {
+  requireAdmin_();
+  var folders = { notice: 'Notices', download: 'Downloads', section: 'Sections' };
+  if (!folders[kind]) throw new Error('Unknown upload type.');
+  var blob = Utilities.newBlob(Utilities.base64Decode(base64), mime || 'application/octet-stream', name || 'file');
+  var f = subFolder_(rootFolder_(), folders[kind]).createFile(blob);
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { fileId: f.getId(), url: fileUrl_(f.getId()), name: f.getName() };
+}
+
+function apiUploadPhoto(albumId, name, mime, base64) {
+  requireAdmin_();
+  var album = findRow_('Albums', 'id', albumId);
+  if (!album) throw new Error('Album not found.');
+  var folder;
+  try { folder = DriveApp.getFolderById(album.folderId); } catch (e) { folder = subFolder_(subFolder_(rootFolder_(), 'Gallery'), album.title + ' – ' + album.id); }
+  var blob = Utilities.newBlob(Utilities.base64Decode(base64), mime || 'image/jpeg', name || 'photo.jpg');
+  var f = folder.createFile(blob);
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var p = { id: newId_(), albumId: albumId, fileId: f.getId(), caption: '', order: String(Date.now()), createdOn: now_() };
+  withLock_(function () { appendRow_('Photos', p); });
+  bumpVersion_();
+  return p;
+}
+
+function apiDeletePhoto(photoId) {
+  requireAdmin_();
+  return withLock_(function () {
+    var p = findRow_('Photos', 'id', photoId);
+    if (!p) return true;
+    trashFile_(p.fileId);
+    sheet_('Photos').deleteRow(p._row);
+    delete _cache.Photos;
+    bumpVersion_();
+    return true;
+  });
+}
+
+function trashFile_(id) { if (!id) return; try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* already gone */ } }
+function slug_(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); }
+
+/* ---------- student IDs & receipt numbers (never reused) ---------- */
+function nextStudentId_() {
+  var n = (Number(getSetting_('lastStudentNo')) || 0) + 1;
+  setSetting_('lastStudentNo', n);
+  var prefix = getSetting_('studentIdPrefix') || 'AHS';
+  var year = Utilities.formatDate(new Date(), TZ, 'yyyy');
+  var id = prefix + '-' + year + '-' + ('000' + n).slice(-4);
+  while (findRow_('Students', 'id', id)) { n++; setSetting_('lastStudentNo', n); id = prefix + '-' + year + '-' + ('000' + n).slice(-4); }
+  return id;
+}
+function nextReceiptNo_() {
+  var n = (Number(getSetting_('lastReceiptNo')) || 0) + 1;
+  setSetting_('lastReceiptNo', n);
+  return 'R-' + Utilities.formatDate(new Date(), TZ, 'yyyy') + '-' + ('0000' + n).slice(-5);
+}
+
+/* ---------- statements & dashboard ---------- */
+function apiStatement(studentId) {
+  requireAdmin_();
+  var st = findRow_('Students', 'id', studentId);
+  if (!st) throw new Error('Student not found.');
+  var s = settingsObj_();
+  var session = st.session || s.session;
+  var pays = readRows_('Payments').filter(function (p) { return p.studentId === st.id && (p.session || session) === session; });
+  return { student: clean_(st), statement: feeStatement(st, feeConfig_(s), pays), settings: s, today: Utilities.formatDate(new Date(), TZ, 'yyyy-MM') };
+}
+
+function apiDashboard() {
+  requireAdmin_();
+  var s = settingsObj_();
+  var fees = feeConfig_(s);
+  var students = readRows_('Students').filter(function (st) { return !st.status || st.status === 'Active'; });
+  var pays = readRows_('Payments');
+  var collected = 0, outstanding = 0, thisMonth = 0;
+  var ym = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+  pays.forEach(function (p) {
+    if (String(p.status).toLowerCase() === 'cancelled' || (p.session && p.session !== s.session)) return;
+    collected += Number(p.amount) || 0;
+    if (String(p.date).slice(0, 7) === ym) thisMonth += Number(p.amount) || 0;
+  });
+  var byClass = {};
+  students.forEach(function (st) {
+    var mine = pays.filter(function (p) { return p.studentId === st.id && (p.session || s.session) === s.session; });
+    var stt = feeStatement(st, fees, mine);
+    if (stt.balance > 0) outstanding += stt.balance;
+    byClass[st['class']] = (byClass[st['class']] || 0) + 1;
+  });
+  return {
+    students: students.length, hostel: students.filter(function (x) { return isYes_(x.hostel); }).length,
+    transport: students.filter(function (x) { return !!x.route; }).length,
+    collected: collected, thisMonth: thisMonth, outstanding: outstanding, byClass: byClass,
+    notices: readRows_('Notices').length, requests: apiAdmissions().filter(function (r) { return !r.added; }).length,
+    session: s.session
+  };
+}
+
+/* =====================================================================
+   ADMISSION GOOGLE FORM (class-wise)
+   ===================================================================== */
+var FQ = {
+  cls: 'Class applying for / किस कक्षा में प्रवेश चाहिए',
+  name: "Student's full name / विद्यार्थी का पूरा नाम",
+  dob: 'Date of birth / जन्म तिथि',
+  gender: 'Gender / लिंग',
+  category: 'Category / वर्ग',
+  father: "Father's name / पिता का नाम",
+  mother: "Mother's name / माता का नाम",
+  occupation: "Parent's occupation / अभिभावक का व्यवसाय",
+  mobile: 'Mobile number / मोबाइल नंबर',
+  whatsapp: 'WhatsApp number (if different) / व्हाट्सऐप नंबर (यदि अलग हो)',
+  address: 'Full address (village, post, block, district, PIN) / पूरा पता (ग्राम, पोस्ट, विकासखंड, जनपद, पिन)',
+  hostel: "Boys' hostel required? / क्या बालक छात्रावास चाहिए?",
+  transport: 'School transport required? / क्या विद्यालय वाहन चाहिए?',
+  pickup: 'Village / pick-up point for transport / वाहन हेतु गाँव / स्थान',
+  prevSchool: 'Previous school name / पिछले विद्यालय का नाम'
+};
+
+function createAdmissionForm_() {
+  var s = settingsObj_();
+  var form = FormApp.create('Admission Form – Adarsh High School / प्रवेश फ़ॉर्म – आदर्श हाई स्कूल');
+  form.setDescription(
+    'Adarsh High School, Village & Post Pahariya, Block Panwari, District Mahoba (UP). UP Board · Hindi medium · Class 1 to 10.\n' +
+    'Session: ' + (s.session || '') + '. Please fill all details correctly. Bring original documents to the school office.\n\n' +
+    'आदर्श हाई स्कूल, ग्राम एवं पोस्ट पहाड़िया, विकासखंड पनवाड़ी, जनपद महोबा (उ.प्र.)। कृपया सभी जानकारी सही भरें और मूल दस्तावेज़ विद्यालय कार्यालय में लाएँ।');
+  form.setCollectEmail(false);
+  form.setProgressBar(true);
+  form.setConfirmationMessage('Thank you! Your application has been received. The school office will contact you soon. Please bring the required documents to the office.\n\nधन्यवाद! आपका आवेदन प्राप्त हो गया है। विद्यालय कार्यालय शीघ्र ही आपसे संपर्क करेगा। कृपया आवश्यक दस्तावेज़ कार्यालय में लाएँ।');
+
+  var yesNo = ['Yes / हाँ', 'No / नहीं'];
+  var tcOpts = ['Yes / हाँ', 'No / नहीं', 'Will bring later / बाद में लाएँगे'];
+
+  // Page 1: class
+  var clsItem = form.addListItem().setTitle(FQ.cls).setRequired(true)
+    .setHelpText('Choose the class. Questions for that class will follow. / कक्षा चुनें, उसी कक्षा के प्रश्न आगे आएँगे।');
+
+  // Class 1
+  var p1 = form.addPageBreakItem().setTitle('Class 1 details / कक्षा 1 विवरण')
+    .setHelpText('Birth certificate is required for Class 1 (minimum age 6 years on 1 April). / कक्षा 1 हेतु जन्म प्रमाण पत्र आवश्यक है (1 अप्रैल को न्यूनतम आयु 6 वर्ष)।');
+  form.addMultipleChoiceItem().setTitle('Has the child attended Anganwadi / pre-school? / क्या बच्चा आंगनवाड़ी / प्री-स्कूल गया है?').setChoiceValues(yesNo);
+  form.addMultipleChoiceItem().setTitle('Birth certificate available? / क्या जन्म प्रमाण पत्र उपलब्ध है?').setChoiceValues(yesNo).setRequired(true);
+
+  // Class 2–8
+  var p28 = form.addPageBreakItem().setTitle('Class 2 to 8 details / कक्षा 2 से 8 विवरण');
+  form.addTextItem().setTitle(FQ.prevSchool).setRequired(true);
+  form.addTextItem().setTitle('Last class passed / उत्तीर्ण अंतिम कक्षा').setRequired(true);
+  form.addTextItem().setTitle('Percentage / grade in last class / पिछली कक्षा में प्रतिशत / ग्रेड');
+  form.addMultipleChoiceItem().setTitle('Transfer Certificate (TC) available? / क्या टी.सी. उपलब्ध है?').setChoiceValues(tcOpts).setRequired(true);
+
+  // Class 9
+  var p9 = form.addPageBreakItem().setTitle('Class 9 details / कक्षा 9 विवरण');
+  form.addTextItem().setTitle(FQ.prevSchool).setRequired(true);
+  form.addTextItem().setTitle('Class 8 result (percentage / grade) / कक्षा 8 का परिणाम (प्रतिशत / ग्रेड)').setRequired(true);
+  form.addMultipleChoiceItem().setTitle('Board of previous school / पिछले विद्यालय का बोर्ड').setChoiceValues(['UP Board / यूपी बोर्ड', 'UP Basic Shiksha Parishad / बेसिक शिक्षा परिषद', 'CBSE', 'Other / अन्य']);
+  form.addMultipleChoiceItem().setTitle('Optional subject preference / वैकल्पिक विषय').setChoiceValues(['Sanskrit / संस्कृत', 'Drawing / चित्रकला', 'Computer / कंप्यूटर']);
+  form.addMultipleChoiceItem().setTitle('Transfer Certificate (TC) available? / क्या टी.सी. उपलब्ध है?').setChoiceValues(tcOpts).setRequired(true);
+
+  // Class 10
+  var p10 = form.addPageBreakItem().setTitle('Class 10 details / कक्षा 10 विवरण')
+    .setHelpText('Admission to Class 10 depends on UP Board rules for Class 9 registration. / कक्षा 10 में प्रवेश यूपी बोर्ड के कक्षा 9 पंजीकरण नियमों पर निर्भर है।');
+  form.addTextItem().setTitle(FQ.prevSchool).setRequired(true);
+  form.addTextItem().setTitle('Class 9 result (percentage) / कक्षा 9 का परिणाम (प्रतिशत)').setRequired(true);
+  form.addTextItem().setTitle('UP Board Class 9 registration no. (if any) / यूपी बोर्ड कक्षा 9 पंजीकरण संख्या (यदि हो)');
+  form.addMultipleChoiceItem().setTitle('Optional subject / वैकल्पिक विषय').setChoiceValues(['Sanskrit / संस्कृत', 'Drawing / चित्रकला', 'Computer / कंप्यूटर']);
+  form.addParagraphTextItem().setTitle('Reason for changing school / विद्यालय बदलने का कारण');
+  form.addMultipleChoiceItem().setTitle('Transfer Certificate (TC) available? / क्या टी.सी. उपलब्ध है?').setChoiceValues(tcOpts).setRequired(true);
+
+  // Common: student
+  var pStudent = form.addPageBreakItem().setTitle('Student details / विद्यार्थी का विवरण');
+  form.addTextItem().setTitle(FQ.name).setHelpText('As in birth certificate / TC / जन्म प्रमाण पत्र / टी.सी. के अनुसार').setRequired(true);
+  form.addDateItem().setTitle(FQ.dob).setRequired(true);
+  form.addMultipleChoiceItem().setTitle(FQ.gender).setChoiceValues(['Boy / बालक', 'Girl / बालिका']).setRequired(true);
+  form.addMultipleChoiceItem().setTitle(FQ.category).setChoiceValues(['General / सामान्य', 'OBC / पिछड़ा वर्ग', 'SC / अनुसूचित जाति', 'ST / अनुसूचित जनजाति']);
+
+  // Common: parents
+  form.addPageBreakItem().setTitle('Parent / guardian details / अभिभावक का विवरण');
+  form.addTextItem().setTitle(FQ.father).setRequired(true);
+  form.addTextItem().setTitle(FQ.mother).setRequired(true);
+  form.addTextItem().setTitle(FQ.occupation);
+  var mob = form.addTextItem().setTitle(FQ.mobile).setRequired(true);
+  mob.setValidation(FormApp.createTextValidation().requireTextMatchesPattern('^[6-9][0-9]{9}$').setHelpText('Enter a 10-digit mobile number / 10 अंकों का मोबाइल नंबर लिखें').build());
+  form.addTextItem().setTitle(FQ.whatsapp);
+  form.addParagraphTextItem().setTitle(FQ.address).setRequired(true);
+
+  // Common: facilities
+  form.addPageBreakItem().setTitle('Facilities / सुविधाएँ').setHelpText('Hostel is for boys only. / छात्रावास केवल बालकों के लिए है।');
+  form.addMultipleChoiceItem().setTitle(FQ.hostel).setChoiceValues(['Yes / हाँ', 'No / नहीं', 'Not applicable (girl) / लागू नहीं (बालिका)']).setRequired(true);
+  form.addMultipleChoiceItem().setTitle(FQ.transport).setChoiceValues(yesNo).setRequired(true);
+  form.addTextItem().setTitle(FQ.pickup);
+
+  // Declaration
+  form.addPageBreakItem().setTitle('Declaration / घोषणा');
+  form.addCheckboxItem().setTitle('Declaration / घोषणा').setRequired(true)
+    .setChoiceValues(['I confirm that the information given is correct and I will submit the original documents at the school office. / मैं पुष्टि करता/करती हूँ कि दी गई जानकारी सही है और मूल दस्तावेज़ विद्यालय कार्यालय में जमा करूँगा/करूँगी।']);
+
+  // Navigation: class choice → class section → student section
+  var choices = [clsItem.createChoice('Class 1 / कक्षा 1', p1)];
+  for (var c = 2; c <= 8; c++) choices.push(clsItem.createChoice('Class ' + c + ' / कक्षा ' + c, p28));
+  choices.push(clsItem.createChoice('Class 9 / कक्षा 9', p9));
+  choices.push(clsItem.createChoice('Class 10 / कक्षा 10', p10));
+  clsItem.setChoices(choices);
+  p28.setGoToPage(pStudent); // after Class 1 page → Student
+  p9.setGoToPage(pStudent);  // after Class 2–8 page → Student
+  p10.setGoToPage(pStudent); // after Class 9 page → Student
+  // after Class 10 page the form continues to Student naturally
+
+  // Responses go into this spreadsheet
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss_().getId());
+  try { DriveApp.getFileById(form.getId()).moveTo(rootFolder_()); } catch (e) { /* ignore */ }
+
+  setSetting_('admissionFormId', form.getId());
+  setSetting_('admissionFormUrl', form.getPublishedUrl());
+  setSetting_('admissionFormEditUrl', form.getEditUrl());
+  SpreadsheetApp.flush();
+  // rename the responses tab
+  ss_().getSheets().forEach(function (sh) {
+    try { if (sh.getFormUrl() && sh.getFormUrl().indexOf(form.getId()) >= 0) sh.setName('Admission Requests'); } catch (e) { /* ignore */ }
+  });
+  return form.getPublishedUrl();
+}
+
+function apiCreateForm() { requireOwner_(); return createAdmissionForm_(); }
+
+/* ---------- admission requests (form responses) ---------- */
+function responsesSheet_() {
+  var formId = getSetting_('admissionFormId');
+  var found = null;
+  ss_().getSheets().forEach(function (sh) {
+    if (found) return;
+    try { var u = sh.getFormUrl(); if (u && (!formId || u.indexOf(formId) >= 0)) found = sh; } catch (e) { /* ignore */ }
+  });
+  return found || ss_().getSheetByName('Admission Requests');
+}
+
+function apiAdmissions() {
+  requireAdmin_();
+  var sh = responsesSheet_();
+  if (!sh || sh.getLastRow() < 2) return [];
+  var vals = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+  var head = vals[0].map(String);
+  var col = function (title) { return head.indexOf(title); };
+  var first = function (row, title) { // the same title can appear in several class sections
+    for (var j = 0; j < head.length; j++) if (head[j] === title && row[j] !== '') return row[j];
+    return '';
+  };
+  var added = {};
+  readRows_('Students').forEach(function (s) { if (s.formRow) added[s.formRow] = s.id; });
+  var out = [];
+  for (var i = vals.length - 1; i >= 1; i--) {
+    var r = vals[i];
+    if (!r[0]) continue;
+    var rowNo = String(i + 1);
+    var cls = String(r[col(FQ.cls)] || '').replace(/^Class\s*(\d+).*$/, '$1');
+    var dob = first(r, FQ.dob);
+    out.push({
+      row: rowNo, time: cellStr_(r[0]), 'class': cls, name: first(r, FQ.name), dob: dob instanceof Date ? Utilities.formatDate(dob, TZ, 'yyyy-MM-dd') : String(dob),
+      gender: /girl|बालिका/i.test(first(r, FQ.gender)) ? 'Girl' : (first(r, FQ.gender) ? 'Boy' : ''),
+      father: first(r, FQ.father), mother: first(r, FQ.mother), mobile: String(first(r, FQ.mobile)), address: first(r, FQ.address),
+      hostel: /^yes/i.test(first(r, FQ.hostel)) ? 'Yes' : 'No', transport: /^yes/i.test(first(r, FQ.transport)) ? 'Yes' : 'No',
+      pickup: first(r, FQ.pickup), prevSchool: first(r, FQ.prevSchool), added: added[rowNo] || ''
+    });
+  }
+  return out;
+}

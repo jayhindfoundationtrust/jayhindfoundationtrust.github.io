@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/live.css">
 </head>
 <body data-title-hi="जयहिंद फाउंडेशन ट्रस्ट | शिक्षा और सेवा के माध्यम से समाज निर्माण">
 <!-- Every text is written twice: lang="en" (English) and lang="hi" (Hindi). Edit both. -->
@@ -78,6 +79,11 @@
   <div class="activities" data-render="activities"></div>
 </div></section>
 
+<!-- SECTIONS ADDED FROM THE ADMIN PANEL (hidden when there are none) -->
+<section class="section" data-sections-wrap hidden><div class="container">
+  <div class="custom-sections" data-render="sections"></div>
+</div></section>
+
 <!-- NUMBERS -->
 <section class="section bg-green"><div class="container">
   <div class="stats" data-render="stats"></div>
@@ -105,5 +111,7 @@
 <div id="site-footer"></div>
 <script src="assets/js/content.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/live.js"></script>
 </body>
 </html>

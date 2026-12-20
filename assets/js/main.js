@@ -125,7 +125,8 @@
           <div><h3>${bi("Explore", "मुख्य लिंक")}</h3><ul>
             <li><a href="about.html">${bi("About Us", "हमारे बारे में")}</a></li><li><a href="activities.html">${bi("Activities", "गतिविधियाँ")}</a></li>
             <li><a href="gallery.html">${bi("Gallery", "गैलरी")}</a></li><li><a href="contact.html">${bi("Contact", "संपर्क")}</a></li>
-            <li><a href="contact.html#support">${bi("Support Us", "सहयोग करें")}</a></li></ul></div>
+            <li><a href="contact.html#support">${bi("Support Us", "सहयोग करें")}</a></li>
+            <span data-render="footerpages"></span></ul></div>
           <div><h3>${bi("Our School", "हमारा विद्यालय")}</h3>
             <a class="footer-school" href="${esc(S.school.url)}"><img src="${esc(S.school.logo)}" alt="" width="40" height="48"><span>${V("school.name")}<small>${bi("Visit school website →", "विद्यालय की वेबसाइट देखें →")}</small></span></a></div>
           <div><h3>${bi("Contact", "संपर्क")}</h3><ul class="contact-lines">
@@ -135,7 +136,7 @@
         </div>
         <div class="footer-bottom"><div class="container">
           <span>© ${new Date().getFullYear()} ${V("name")}. ${bi("All rights reserved.", "सर्वाधिकार सुरक्षित।")}</span>
-          <span>${bi("Registered charitable trust", "पंजीकृत धर्मार्थ ट्रस्ट")}</span>
+          <span>${bi("Registered charitable trust", "पंजीकृत धर्मार्थ ट्रस्ट")}<span data-render="adminlink"></span></span>
         </div></div>
       </footer>`;
   }
@@ -144,7 +145,8 @@
     document.querySelectorAll("[data-site]").forEach((el) => { el.innerHTML = V(el.dataset.site); });
     document.querySelectorAll("[data-site-href]").forEach((el) => {
       const u = get(el.dataset.siteHref) || el.dataset.fallback || "";
-      if (!u) { el.hidden = true; return; }
+      el.hidden = !u;
+      if (!u) return;
       el.href = u;
       if (isExternal(u)) { el.target = "_blank"; el.rel = "noopener"; }
     });
@@ -204,13 +206,18 @@
     }
   };
 
+  function renderAll() {
+    document.querySelectorAll("[data-render]").forEach((el) => {
+      const fn = R[el.dataset.render];
+      if (fn) fn(el, parseInt(el.dataset.limit, 10) || 0);
+    });
+  }
+  window.AHS = { S, R, bi, L, V, esc, fmtDate, icon, linkAttrs, isExternal, initials, renderAll, fillValues, MONTHS, MONTHS_HI, getLang };
+
   renderHeader();
   renderFooter();
   fillValues();
-  document.querySelectorAll("[data-render]").forEach((el) => {
-    const fn = R[el.dataset.render];
-    if (fn) fn(el, parseInt(el.dataset.limit, 10) || 0);
-  });
+  renderAll();
   let stored = null;
   const q = /[?&]lang=(en|hi)/.exec(location.search);
   try { stored = q ? q[1] : localStorage.getItem(LANG_KEY); } catch (e) { stored = q ? q[1] : null; }

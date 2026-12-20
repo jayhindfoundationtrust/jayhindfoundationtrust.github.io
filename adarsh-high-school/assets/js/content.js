@@ -14,6 +14,8 @@
 
 const SITE = {
 
+  siteKey: "school",   // do not change
+
   /* ---------- Language shown first to new visitors: "hi" or "en" ----------
      Visitors can switch any time with the "English / हिंदी" button.     */
   defaultLang: "hi",

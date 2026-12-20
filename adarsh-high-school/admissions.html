@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/live.css">
 </head>
 <body data-title-hi="प्रवेश | आदर्श हाई स्कूल">
 <!-- Every text is written twice: lang="en" (English) and lang="hi" (Hindi). Edit both. -->
@@ -26,14 +27,15 @@
   <p class="note" data-admissions-only><strong><span data-site="admissionsText"></span><span lang="en">.</span><span lang="hi">।</span></strong> <span lang="en">Contact the school office for seat availability.</span><span lang="hi">सीटों की उपलब्धता हेतु विद्यालय कार्यालय से संपर्क करें।</span></p>
   <div class="section-head" style="margin-top:2.5rem"><p class="eyebrow"><span lang="en">How to Apply</span><span lang="hi">आवेदन कैसे करें</span></p><h2><span lang="en">Admission Process</span><span lang="hi">प्रवेश प्रक्रिया</span></h2></div>
   <ol class="steps">
-    <li><h3><span lang="en">Enquiry</span><span lang="hi">पूछताछ</span></h3><p><span lang="en">Visit the school office, call us or fill the online enquiry form.</span><span lang="hi">विद्यालय कार्यालय आएँ, फ़ोन करें या ऑनलाइन फ़ॉर्म भरें।</span></p></li>
-    <li><h3><span lang="en">Registration</span><span lang="hi">पंजीकरण</span></h3><p><span lang="en">Collect and fill the admission form from the office.</span><span lang="hi">कार्यालय से प्रवेश फ़ॉर्म लेकर भरें।</span></p></li>
+    <li><h3><span lang="en">Apply online</span><span lang="hi">ऑनलाइन आवेदन</span></h3><p><span lang="en">Fill the online admission form below (choose the class first), or collect a form from the office.</span><span lang="hi">नीचे दिया गया ऑनलाइन प्रवेश फ़ॉर्म भरें (पहले कक्षा चुनें), या कार्यालय से फ़ॉर्म लें।</span></p></li>
+    <li><h3><span lang="en">Call from school</span><span lang="hi">विद्यालय से संपर्क</span></h3><p><span lang="en">The school office will call you on the mobile number given in the form.</span><span lang="hi">विद्यालय कार्यालय फ़ॉर्म में दिए मोबाइल नंबर पर आपसे संपर्क करेगा।</span></p></li>
     <li><h3><span lang="en">Documents</span><span lang="hi">दस्तावेज़</span></h3><p><span lang="en">Submit the form with the required documents.</span><span lang="hi">आवश्यक दस्तावेज़ों के साथ फ़ॉर्म जमा करें।</span></p></li>
     <li><h3><span lang="en">Interaction</span><span lang="hi">परिचय वार्ता</span></h3><p><span lang="en">A short interaction or entrance test, depending on the class.</span><span lang="hi">कक्षा के अनुसार संक्षिप्त बातचीत या प्रवेश परीक्षा।</span></p></li>
-    <li><h3><span lang="en">Confirmation</span><span lang="hi">प्रवेश पुष्टि</span></h3><p><span lang="en">Pay the fees to confirm admission.</span><span lang="hi">शुल्क जमा कर प्रवेश सुनिश्चित करें।</span></p></li>
+    <li><h3><span lang="en">Confirmation</span><span lang="hi">प्रवेश पुष्टि</span></h3><p><span lang="en">Pay the fees to confirm admission. You will get a permanent Student ID.</span><span lang="hi">शुल्क जमा कर प्रवेश सुनिश्चित करें। आपको एक स्थायी विद्यार्थी आईडी मिलेगी।</span></p></li>
   </ol>
   <p class="btn-row" style="justify-content:center;margin-top:2rem">
-    <a class="btn btn-gold" data-site-href="admissionFormUrl" data-fallback="contact.html" href="contact.html"><span lang="en">Apply / Enquire Online</span><span lang="hi">ऑनलाइन आवेदन / पूछताछ</span></a>
+    <a class="btn btn-gold" href="#apply"><span lang="en">Apply Online</span><span lang="hi">ऑनलाइन आवेदन करें</span></a>
+    <a class="btn btn-outline" href="fees.html"><span lang="en">Fee Details</span><span lang="hi">शुल्क विवरण</span></a>
     <a class="btn btn-outline" data-tel href="#"><i data-icon="phone"></i><span lang="en">Call the Office</span><span lang="hi">कार्यालय को कॉल करें</span></a>
   </p>
 </div></section>
@@ -63,8 +65,15 @@
       <li><span lang="en">Caste / income certificate (if applicable)</span><span lang="hi">जाति / आय प्रमाण पत्र (यदि लागू हो)</span></li>
       <li><span lang="en">Copy of bank passbook (for scholarships)</span><span lang="hi">बैंक पासबुक की प्रति (छात्रवृत्ति हेतु)</span></li>
     </ul>
-    <p><a class="btn btn-navy" data-site-href="feeStructureUrl" href="#"><i data-icon="download"></i><span lang="en">Fee Structure</span><span lang="hi">शुल्क विवरण</span></a></p>
+    <p><a class="btn btn-navy" href="fees.html"><i data-icon="file"></i><span lang="en">Fee Structure &amp; Calculator</span><span lang="hi">शुल्क विवरण एवं गणना</span></a></p>
   </div>
+</div></section>
+
+<!-- ONLINE ADMISSION FORM (Google Form, created by the Admin Panel setup) -->
+<section class="section" id="apply"><div class="container" style="max-width:860px">
+  <div class="section-head"><p class="eyebrow"><span lang="en">Apply Online</span><span lang="hi">ऑनलाइन आवेदन</span></p><h2><span lang="en">Admission Form</span><span lang="hi">प्रवेश फ़ॉर्म</span></h2>
+    <p><span lang="en">Choose the class first; the form then asks the details needed for that class. It takes about 5 minutes.</span><span lang="hi">पहले कक्षा चुनें; फिर उसी कक्षा से संबंधित जानकारी पूछी जाएगी। लगभग 5 मिनट लगते हैं।</span></p></div>
+  <div data-render="applyform"></div>
 </div></section>
 
 <section class="section"><div class="container" style="max-width:860px">
@@ -81,5 +90,8 @@
 <div id="site-footer"></div>
 <script src="assets/js/content.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/fees-calc.js"></script>
+<script src="../assets/js/live.js"></script>
 </body>
 </html>

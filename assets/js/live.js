@@ -1,0 +1,331 @@
+/* ==================================================================
+   live.js: connects the website to the Admin Panel (Google Sheets).
+   Used by BOTH the trust and the school website. You do not need to
+   edit this file. The connection links are in assets/js/config.js.
+
+   • Loads notices, events, exams, downloads, gallery, sections and
+     fees that the staff enter in the Admin Panel.
+   • Shows saved data instantly, then refreshes it in the background.
+   • If the Admin Panel is not set up (or offline), the website simply
+     uses the content in content.js, so nothing breaks.
+   ================================================================== */
+(function () {
+  "use strict";
+  const A = window.AHS;
+  if (!A) return;
+  const { S, R, bi, L, esc, fmtDate, linkAttrs, MONTHS, MONTHS_HI } = A;
+  // own small icon set, so this file works the same on both websites
+  const IC = {
+    home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+    bus: '<rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 10h16M8 17v3M16 17v3"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+  };
+  const icon = (n, cls) => `<svg class="${cls || "icon"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ""}</svg>`;
+  const CFG = window.SITE_CONFIG || {};
+  const API = (CFG.apiUrl || "").trim();
+  const SITE_KEY = S.siteKey || "school";
+  const CACHE_KEY = "jh-live-v1";
+  const live = { loaded: false, data: null };
+
+  const ymd = (s) => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : 0; };
+  const forThisSite = (x) => !x.site || x.site === "both" || x.site === SITE_KEY;
+  const thumb = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w || 800}`;
+  const money = (n) => (n < 0 ? "−" : "") + "₹" + Math.abs(Number(n) || 0).toLocaleString("en-IN");
+  const ymText = (m) => { const p = String(m || "").split("-"); return p.length >= 2 ? bi(`${MONTHS[p[1] - 1]} ${p[0]}`, `${MONTHS_HI[p[1] - 1]} ${p[0]}`) : esc(m); };
+  // simple text → HTML: blank line = new paragraph, "- " = bullet, links become clickable
+  function richText(t) {
+    const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    return String(t || "").trim().split(/\n\s*\n/).map((block) => {
+      const lines = block.split("\n");
+      if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) return "<ul>" + lines.map((l) => `<li>${linkify(l.replace(/^\s*[-•*]\s+/, ""))}</li>`).join("") + "</ul>";
+      return `<p>${lines.map(linkify).join("<br>")}</p>`;
+    }).join("");
+  }
+  const LT = (o, k) => bi(richText(o[k]), o[k + "_hi"] ? richText(o[k + "_hi"]) : "");
+
+  /* ---------- merge Admin Panel data into SITE ---------- */
+  function apply(d) {
+    if (!d || !d.ok) return;
+    live.data = d; live.loaded = true;
+    const pick = (arr) => (arr || []).filter(forThisSite);
+    const notices = pick(d.notices), events = pick(d.events), downloads = pick(d.downloads), albums = pick(d.albums);
+    if (notices.length) S.notices = notices.sort((a, b) => ymd(b.date) - ymd(a.date));
+    if (events.length) S.events = events;
+    if (downloads.length) S.downloads = downloads.sort((a, b) => ymd(b.date) - ymd(a.date));
+    if (albums.length) S.gallery = albums.map((a) => ({ title: a.title, title_hi: a.title_hi, date: a.date, cover: a.cover ? thumb(a.cover, 700) : "", link: a.link, album: a }));
+    S.exams = d.exams || [];
+    S.sections = pick(d.sections);
+    S.fees = d.fees;
+    const st = d.settings || {};
+    if (SITE_KEY === "school") {
+      if (st.admissionFormUrl) S.admissionFormUrl = st.admissionFormUrl;
+      if (typeof st.admissionsOpen === "boolean") S.admissionsOpen = st.admissionsOpen;
+      if (st.admissionsText) { S.admissionsText = st.admissionsText; S.admissionsText_hi = st.admissionsText_hi; }
+      S.feeNote = st.feeNote; S.feeNote_hi = st.feeNote_hi; S.hostelNote = st.hostelNote; S.hostelNote_hi = st.hostelNote_hi;
+    }
+  }
+
+  /* ---------- new renderers ---------- */
+
+  // gallery: albums from the Admin Panel open in a lightbox on the page
+  const baseGallery = R.gallery;
+  R.gallery = function (el, limit) {
+    baseGallery(el, limit);
+    const items = (S.gallery || []).slice(0, limit || 999);
+    el.querySelectorAll(".album").forEach((card, i) => {
+      const g = items[i];
+      if (!g || !g.album || !g.album.photos || !g.album.photos.length) return;
+      card.addEventListener("click", (e) => { e.preventDefault(); openLightbox(g.album, 0); });
+      const p = card.querySelector(".album-body p");
+      if (p) p.innerHTML += ` · ${g.album.photos.length} ${bi("photos", "फोटो")}`;
+    });
+  };
+
+  // exam date sheet, grouped by exam, filter by class
+  R.examsheet = function (el) {
+    const rows = (S.exams || []).slice();
+    if (!rows.length) {
+      el.innerHTML = `<p class="live-empty">${icon("calendar")}${bi("The exam date sheet will be published here.", "परीक्षा कार्यक्रम यहाँ प्रकाशित किया जाएगा।")}</p>`;
+      return;
+    }
+    const classes = Array.from(new Set(rows.map((r) => r.class))).sort((a, b) => (a === "All" ? -1 : b === "All" ? 1 : a - b));
+    const exams = Array.from(new Set(rows.map((r) => r.exam)));
+    el.innerHTML = `<div class="exam-filter"><label>${bi("Show class", "कक्षा चुनें")}
+        <select class="exam-class"><option value="">${esc(A.getLang() === "hi" ? "सभी कक्षाएँ" : "All classes")}</option>${classes.filter((c) => c !== "All").map((c) => `<option value="${esc(c)}">${A.getLang() === "hi" ? "कक्षा " : "Class "}${esc(c)}</option>`).join("")}</select></label></div>
+      <div class="exam-body"></div>`;
+    const body = el.querySelector(".exam-body");
+    const draw = (cls) => {
+      body.innerHTML = exams.map((ex) => {
+        const list = rows.filter((r) => r.exam === ex && (!cls || r.class === cls || r.class === "All")).sort((a, b) => ymd(a.date) - ymd(b.date) || (+a.class || 0) - (+b.class || 0));
+        if (!list.length) return "";
+        const h = list[0];
+        return `<div class="exam-block"><h3>${L(h, "exam")}</h3><div class="table-wrap"><table class="data-table exam-table">
+          <thead><tr><th>${bi("Date", "तारीख")}</th><th>${bi("Day", "दिन")}</th><th>${bi("Class", "कक्षा")}</th><th>${bi("Subject", "विषय")}</th><th>${bi("Time", "समय")}</th></tr></thead><tbody>
+          ${list.map((r) => { const t = ymd(r.date); const d = t ? new Date(t) : null;
+            return `<tr><td>${fmtDate(r.date)}</td><td>${d ? bi(d.toLocaleDateString("en-IN", { weekday: "long" }), d.toLocaleDateString("hi-IN", { weekday: "long" })) : ""}</td>
+              <td>${r.class === "All" ? bi("All", "सभी") : esc(r.class)}</td><td>${L(r, "subject")}</td><td>${esc(r.time)}</td></tr>`; }).join("")}
+          </tbody></table></div></div>`;
+      }).join("") || `<p class="live-empty">${bi("No papers for this class.", "इस कक्षा के लिए कोई प्रश्नपत्र नहीं।")}</p>`;
+    };
+    el.querySelector(".exam-class").addEventListener("change", (e) => draw(e.target.value));
+    draw("");
+  };
+
+  // custom sections on the home page
+  function sectionHtml(s, full) {
+    const btn = s.buttonText && s.buttonLink ? `<p><a class="btn btn-gold btn-primary" href="${esc(s.buttonLink)}"${linkAttrs(s.buttonLink)}>${L(s, "buttonText")}</a></p>` : "";
+    const img = s.image ? `<div class="cs-img"><img src="${thumb(s.image, 1200)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : "";
+    return `<article class="custom-section${img ? " has-img" : ""}${full ? " full" : ""}">${img}<div class="cs-text">${full ? "" : `<h2>${L(s, "title")}</h2>`}${LT(s, "body")}${btn}
+      ${!full && (s.placement === "both") ? `<p><a class="cs-more" href="page.html?s=${encodeURIComponent(s.slug)}">${bi("Read more", "और पढ़ें")} ${icon("arrow", "icon icon-sm")}</a></p>` : ""}</div></article>`;
+  }
+  R.sections = function (el) {
+    const list = (S.sections || []).filter((s) => s.placement === "home" || s.placement === "both");
+    const wrap = el.closest("[data-sections-wrap]") || el;
+    wrap.hidden = !list.length;
+    el.innerHTML = list.map((s) => sectionHtml(s, false)).join("");
+  };
+  // links to separate pages in the footer
+  R.footerpages = function (el) {
+    const list = (S.sections || []).filter((s) => s.placement === "page" || s.placement === "both");
+    el.outerHTML = `<span data-render="footerpages" style="display:contents">${list.map((s) => `<li><a href="page.html?s=${encodeURIComponent(s.slug)}">${L(s, "title")}</a></li>`).join("")}</span>`;
+  };
+  // page.html?s=slug
+  R.page = function (el) {
+    const slug = (/[?&]s=([^&]+)/.exec(location.search) || [])[1];
+    const s = (S.sections || []).filter((x) => x.slug === decodeURIComponent(slug || ""))[0];
+    const h = document.querySelector("[data-page-title]");
+    if (!s) {
+      if (h) h.innerHTML = bi("Page", "पेज");
+      el.innerHTML = live.loaded || !API ? `<p class="live-empty">${bi("This page is not available.", "यह पेज उपलब्ध नहीं है।")} <a href="index.html">${bi("Go to home page", "मुख्य पृष्ठ पर जाएँ")}</a></p>`
+        : `<p class="live-empty">${bi("Loading…", "लोड हो रहा है…")}</p>`;
+      return;
+    }
+    if (h) h.innerHTML = L(s, "title");
+    document.title = (s.title || "") + " | " + (S.name || "");
+    el.innerHTML = sectionHtml(s, true);
+  };
+  // "Admin login" link in the footer (only if set up)
+  R.adminlink = function (el) {
+    el.innerHTML = CFG.adminUrl ? ` · <a href="${esc(CFG.adminUrl)}" target="_blank" rel="noopener nofollow">${bi("Staff login", "स्टाफ़ लॉगिन")}</a>` : "";
+  };
+  // Google Form for admission, embedded
+  R.applyform = function (el) {
+    const u = S.admissionFormUrl;
+    if (!u) {
+      el.innerHTML = `<div class="live-empty">${icon("file")}<p>${bi("The online admission form will be available here soon. Meanwhile, please visit the school office or call",
+        "ऑनलाइन प्रवेश फ़ॉर्म जल्द ही यहाँ उपलब्ध होगा। तब तक विद्यालय कार्यालय आएँ या कॉल करें")} <a href="tel:${esc(String(S.phone || "").replace(/[^\d+]/g, ""))}">${esc(S.phone)}</a>.</p></div>`;
+      return;
+    }
+    const emb = u.replace(/\/viewform.*$/, "/viewform") + (/\/viewform$/.test(u.replace(/\/viewform.*$/, "/viewform")) ? "?embedded=true" : "");
+    el.innerHTML = `<div class="form-frame"><iframe src="${esc(emb)}" title="Admission form" loading="lazy">Loading…</iframe></div>
+      <p class="form-alt">${bi("Form not loading?", "फ़ॉर्म नहीं खुल रहा?")} <a href="${esc(u)}" target="_blank" rel="noopener">${bi("Open the form in a new tab", "फ़ॉर्म नए टैब में खोलें")}</a></p>`;
+  };
+
+  /* ---------- FEES ---------- */
+  function feeReady(el) {
+    if (S.fees && S.fees.classes && S.fees.classes.length) return true;
+    el.innerHTML = `<p class="live-empty">${icon("file")}${API && !live.loaded ? bi("Loading fee details…", "शुल्क विवरण लोड हो रहा है…")
+      : bi("Fee details will be published here. Please contact the school office.", "शुल्क विवरण यहाँ प्रकाशित किया जाएगा। कृपया विद्यालय कार्यालय से संपर्क करें।")}</p>`;
+    return false;
+  }
+  const HEADS = [["admission", "Admission (one-time)", "प्रवेश (एकमुश्त)"], ["tuition", "Tuition / month", "शिक्षण / माह"], ["exam", "Exam / year", "परीक्षा / वर्ष"], ["annual", "Annual", "वार्षिक"], ["other", "Other", "अन्य"]];
+
+  R.feetable = function (el) {
+    if (!feeReady(el)) return;
+    const F = S.fees;
+    const used = HEADS.filter(([k]) => F.classes.some((c) => Number(c[k])));
+    el.innerHTML = `<div class="table-wrap"><table class="data-table fee-table"><thead><tr><th>${bi("Class", "कक्षा")}</th>${used.map(([, en, hi]) => `<th>${bi(en, hi)}</th>`).join("")}</tr></thead>
+      <tbody>${F.classes.slice().sort((a, b) => a.class - b.class).map((c) => `<tr><th scope="row">${bi("Class ", "कक्षा ")}${esc(c.class)}</th>${used.map(([k]) => `<td>${money(c[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="fee-extra">
+        ${F.hostelMonthly ? `<div>${icon("home")}<span>${bi("Boys' hostel", "बालक छात्रावास")}</span><strong>${money(F.hostelMonthly)} ${bi("/ month", "/ माह")}</strong>${F.hostelOneTime ? `<small>+ ${money(F.hostelOneTime)} ${bi("one-time", "एकमुश्त")}</small>` : ""}</div>` : ""}
+        ${(F.routes || []).filter((r) => r.monthly).map((r) => `<div>${icon("bus")}<span>${L(r, "route")}</span><strong>${money(r.monthly)} ${bi("/ month", "/ माह")}</strong></div>`).join("")}
+      </div>
+      <p class="fee-session">${bi("Session", "सत्र")} ${esc(F.session || "")} · ${ymText(F.sessionStart)} – ${ymText(F.sessionEnd)}</p>`;
+  };
+
+  function statementHtml(s, today) {
+    const g = s.groups;
+    const status = (r) => { let c = r.status; if (c === "due" && r.month && today && r.month < today) c = "overdue";
+      return `<span class="chip chip-${c}">${({ paid: bi("Paid", "जमा"), partial: bi("Part paid", "आंशिक"), due: bi("Due", "देय"), overdue: bi("Overdue", "बकाया") })[c]}</span>`; };
+    return `<div class="fee-summary">
+        <div><span>${bi("School", "विद्यालय")}</span><strong>${money(g.school)}</strong></div>
+        ${g.hostel ? `<div><span>${bi("Hostel", "छात्रावास")}</span><strong>${money(g.hostel)}</strong></div>` : ""}
+        ${g.transport ? `<div><span>${bi("Transport", "वाहन")}</span><strong>${money(g.transport)}</strong></div>` : ""}
+        <div class="total"><span>${bi("Total", "कुल")}</span><strong>${money(s.total)}</strong></div>
+      </div>
+      <p class="fee-period">${icon("calendar")}${bi("Fee period", "शुल्क अवधि")}: <strong>${ymText(s.from)} – ${ymText(s.to)}</strong> (${s.months} ${bi("months", "माह")})
+        · ${bi("Every month", "प्रति माह")}: <strong>${money(s.monthlyTotal)}</strong></p>
+      <div class="table-wrap"><table class="data-table"><tbody>
+        ${s.lines.map((l) => `<tr><td>${bi(esc(l.label), esc(l.label_hi))}${l.perMonth ? ` <small>(${money(l.perMonth)} × ${l.months})</small>` : ""}</td><td class="num">${money(l.amount)}</td></tr>`).join("")}
+        <tr class="total-row"><th>${bi("Total", "कुल")}</th><th class="num">${money(s.total)}</th></tr></tbody></table></div>
+      ${s.rows && s.rows.length ? `<details class="fee-months"${today ? " open" : ""}><summary>${bi("Month-wise payment plan", "माहवार भुगतान विवरण")}</summary>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>${bi("Month", "माह")}</th><th class="num">${bi("Amount", "राशि")}</th>${today ? `<th class="num">${bi("Paid", "जमा")}</th><th>${bi("Status", "स्थिति")}</th>` : ""}</tr></thead><tbody>
+        ${s.rows.map((r) => `<tr><td>${r.month ? ymText(r.month) : bi(esc(r.label), esc(r.label_hi))}</td><td class="num">${money(r.net)}</td>${today ? `<td class="num">${money(r.paid)}</td><td>${status(r)}</td>` : ""}</tr>`).join("")}
+        </tbody></table></div></details>` : ""}`;
+  }
+
+  R.feecalc = function (el) {
+    if (!feeReady(el)) return;
+    const F = S.fees;
+    const months = window.monthsBetween(F.sessionStart, F.sessionEnd);
+    const opt = (v, t, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${t}</option>`;
+    const hi = A.getLang() === "hi";
+    el.innerHTML = `<form class="fee-form" onsubmit="return false">
+        <label>${bi("Class", "कक्षा")}<select name="class">${F.classes.slice().sort((a, b) => a.class - b.class).map((c) => opt(c.class, (hi ? "कक्षा " : "Class ") + esc(c.class))).join("")}</select></label>
+        <label>${bi("Admission", "प्रवेश")}<select name="newAdmission">${opt("Yes", hi ? "नया प्रवेश" : "New admission", true)}${opt("No", hi ? "पुराना विद्यार्थी" : "Existing student")}</select></label>
+        <label>${bi("Boys' hostel", "बालक छात्रावास")}<select name="hostel">${opt("No", hi ? "नहीं" : "No", true)}${opt("Yes", hi ? "हाँ" : "Yes")}</select></label>
+        <label>${bi("School transport", "विद्यालय वाहन")}<select name="route">${opt("", hi ? "नहीं" : "No", true)}${(F.routes || []).map((r) => opt(r.id, esc(hi ? r.route_hi || r.route : r.route))).join("")}</select></label>
+        <label>${bi("From month", "किस माह से")}<select name="feeFrom">${months.map((m, i) => opt(m, ymTextPlain(m, hi), i === 0)).join("")}</select></label>
+        <label>${bi("To month", "किस माह तक")}<select name="feeTo">${months.map((m, i) => opt(m, ymTextPlain(m, hi), i === months.length - 1)).join("")}</select></label>
+      </form>
+      <p class="hostel-note">${icon("info")}${bi(esc(S.hostelNote || "Hostel is available for boys only."), esc(S.hostelNote_hi || "छात्रावास केवल बालकों के लिए उपलब्ध है।"))}</p>
+      <div class="fee-result" aria-live="polite"></div>`;
+    const form = el.querySelector("form"), out = el.querySelector(".fee-result");
+    const calc = () => {
+      const st = {}; Array.from(form.elements).forEach((x) => { if (x.name) st[x.name] = x.value; });
+      if (st.feeTo < st.feeFrom) { out.innerHTML = `<p class="live-empty">${bi("“To month” must be after “From month”.", "“किस माह तक” बाद का माह होना चाहिए।")}</p>`; return; }
+      out.innerHTML = statementHtml(window.feeStatement(st, F, []), "");
+    };
+    form.addEventListener("change", calc);
+    calc();
+  };
+  function ymTextPlain(m, hi) { const p = String(m).split("-"); return (hi ? MONTHS_HI : MONTHS)[p[1] - 1] + " " + p[0]; }
+
+  R.feecheck = function (el) {
+    if (!API) {
+      el.innerHTML = `<p class="live-empty">${icon("info")}${bi("Online fee status will be available soon. Please contact the school office.", "ऑनलाइन शुल्क स्थिति जल्द उपलब्ध होगी। कृपया विद्यालय कार्यालय से संपर्क करें।")}</p>`;
+      return;
+    }
+    el.innerHTML = `<form class="fee-form fee-check">
+        <label>${bi("Student ID", "विद्यार्थी आईडी")}<input name="id" required placeholder="AHS-2027-0001" autocomplete="off" style="text-transform:uppercase"></label>
+        <label>${bi("Date of birth", "जन्म तिथि")}<input name="dob" type="date" required></label>
+        <button class="btn btn-navy" type="submit">${icon("search")}${bi("Check my fee", "मेरा शुल्क देखें")}</button>
+      </form>
+      <p class="fee-help">${bi("The Student ID is printed on your fee receipt. Ask the school office if you do not have it.", "विद्यार्थी आईडी आपकी शुल्क रसीद पर छपी है। न होने पर विद्यालय कार्यालय से पूछें।")}</p>
+      <div class="fee-result" aria-live="polite"></div>`;
+    const form = el.querySelector("form"), out = el.querySelector(".fee-result");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button"); btn.disabled = true;
+      out.innerHTML = `<p class="live-empty">${bi("Checking…", "जाँच हो रही है…")}</p>`;
+      try {
+        const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "fee", id: form.id.value.trim(), dob: form.dob.value }) });
+        const r = await res.json();
+        if (!r.ok) {
+          out.innerHTML = `<p class="live-empty error">${r.error === "locked"
+            ? bi("Too many wrong tries. Please try again after 15 minutes.", "बहुत अधिक गलत प्रयास। 15 मिनट बाद पुनः प्रयास करें।")
+            : bi("No student found with this ID and date of birth. Please check and try again.", "इस आईडी और जन्म तिथि से कोई विद्यार्थी नहीं मिला। कृपया जाँच कर पुनः प्रयास करें।")}</p>`;
+        } else {
+          const s = r.statement, st = r.student;
+          out.innerHTML = `<div class="fee-student"><div><strong>${esc(st.name)}</strong><span>${esc(st.id)} · ${bi("Class", "कक्षा")} ${esc(st.class)}${st.section ? "-" + esc(st.section) : ""} · ${bi("Session", "सत्र")} ${esc(st.session)}</span></div>
+              <div class="fee-balance ${s.balance > 0 ? "due" : "clear"}"><span>${bi("Balance to pay", "शेष देय राशि")}</span><strong>${money(Math.max(0, s.balance))}</strong>
+              <small>${bi("Paid", "जमा")} ${money(s.paid)} ${bi("of", "में से")} ${money(s.total)}</small></div></div>
+            ${statementHtml(s, r.today)}
+            ${s.payments.length ? `<h3>${bi("Payments received", "प्राप्त भुगतान")}</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>${bi("Receipt", "रसीद")}</th><th>${bi("Date", "तारीख")}</th><th class="num">${bi("Amount", "राशि")}</th></tr></thead><tbody>
+              ${s.payments.map((p) => `<tr><td>${esc(p.receipt)}</td><td>${fmtDate(p.date)}</td><td class="num">${money(p.amount)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+            ${r.note ? `<p class="fee-help">${bi(esc(r.note), esc(r.note_hi || ""))}</p>` : ""}
+            <p><button class="btn btn-sm btn-outline" type="button" onclick="window.print()">${icon("download", "icon icon-sm")}${bi("Print / Save", "प्रिंट / सेव करें")}</button></p>`;
+        }
+      } catch (err) {
+        out.innerHTML = `<p class="live-empty error">${bi("Could not connect. Please check your internet and try again.", "कनेक्ट नहीं हो सका। इंटरनेट जाँच कर पुनः प्रयास करें।")}</p>`;
+      }
+      btn.disabled = false;
+    });
+  };
+
+  /* ---------- lightbox ---------- */
+  let lb = null;
+  function openLightbox(album, i) {
+    if (!lb) {
+      lb = document.createElement("div");
+      lb.className = "lightbox"; lb.hidden = true;
+      lb.innerHTML = `<button class="lb-close" aria-label="Close">×</button><button class="lb-prev" aria-label="Previous">‹</button>
+        <figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" aria-label="Next">›</button>`;
+      document.body.appendChild(lb);
+      lb.addEventListener("click", (e) => { if (e.target === lb || e.target.classList.contains("lb-close")) close(); });
+      lb.querySelector(".lb-prev").onclick = () => show(lb._i - 1);
+      lb.querySelector(".lb-next").onclick = () => show(lb._i + 1);
+      document.addEventListener("keydown", (e) => { if (lb.hidden) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(lb._i - 1); if (e.key === "ArrowRight") show(lb._i + 1); });
+      let x0 = null;
+      lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(lb._i + (dx < 0 ? 1 : -1)); x0 = null; });
+    }
+    function close() { lb.hidden = true; document.body.style.overflow = ""; }
+    function show(n) {
+      const ph = lb._a.photos; lb._i = (n + ph.length) % ph.length;
+      const img = lb.querySelector("img");
+      img.src = thumb(ph[lb._i].id, 1600);
+      img.onerror = function () { this.onerror = null; this.src = "https://lh3.googleusercontent.com/d/" + ph[lb._i].id + "=w1600"; };
+      lb.querySelector("figcaption").innerHTML = `${L(lb._a, "title")} · ${lb._i + 1} / ${ph.length}${ph[lb._i].caption ? " · " + esc(ph[lb._i].caption) : ""}`;
+    }
+    lb._a = album; lb.hidden = false; document.body.style.overflow = "hidden"; show(i);
+  }
+
+  /* ---------- load ---------- */
+  function rerender() {
+    A.renderAll();
+    A.fillValues();
+    document.dispatchEvent(new CustomEvent("live-data"));
+  }
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (API && c && c.api === API) apply(c.data); } catch (e) { /* ignore */ }
+  rerender();
+  if (API) {
+    fetch(API + (API.indexOf("?") < 0 ? "?" : "&") + "action=data", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d || !d.ok) return;
+        const changed = !live.data || JSON.stringify(live.data) !== JSON.stringify(d);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ api: API, data: d })); } catch (e) { /* storage full */ }
+        apply(d);
+        live.loaded = true;
+        if (changed) rerender(); else { live.loaded = true; }
+      })
+      .catch((e) => { console.warn("Admin Panel data not available, using content.js", e); live.loaded = true; rerender(); });
+  }
+})();

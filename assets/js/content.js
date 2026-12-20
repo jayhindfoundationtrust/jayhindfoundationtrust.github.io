@@ -12,6 +12,8 @@
 
 const SITE = {
 
+  siteKey: "trust",    // do not change
+
   /* Language shown first to new visitors: "hi" or "en" */
   defaultLang: "hi",
 

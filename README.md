@@ -13,7 +13,41 @@ The trust website links to the school website (home page, the **Activities** men
 
 **Languages:** both websites are fully **bilingual: Hindi (default) and English**. Visitors switch with the **"English / हिंदी"** button in the header. See section 2A.
 
+**Admin Panel (no coding):** staff log in with Gmail and update notices, exam date sheet, events, PDF/Excel files, photo gallery, new sections/pages, students, fees and fee receipts. Data is kept free in **Google Sheets + Google Drive**. Parents apply online with a class-wise **Google Form**, and students check their fees on the website. **One-time setup: [`admin-backend/SETUP.md`](admin-backend/SETUP.md)** · Daily use: section 0 below.
+
 **Technology:** plain **HTML, CSS and JavaScript**. There is no Node.js, Django, database or server to maintain, so nothing to install, update or pay for. Free hosts like Cloudflare Pages serve these files directly.
+
+---
+
+## 0. Admin Panel: daily use (for school staff)
+
+Open the **Admin Panel link** (bookmark it; it is also in the website footer as *Staff login*) → sign in with your Gmail.
+Changes appear on the website within about **5 minutes**. / बदलाव लगभग 5 मिनट में वेबसाइट पर दिखते हैं।
+
+| I want to… / मुझे करना है… | In the Admin Panel |
+|---|---|
+| Put up a notice (with PDF / Excel / photo) / सूचना लगानी है | **Notice Board → Add new** → title (English + हिंदी) → attach file → Save |
+| Publish the exam date sheet / परीक्षा कार्यक्रम | **Exam Date Sheet → Add new** → one row per paper → *Save & add next* |
+| Upload syllabus, results, fee list (PDF / Excel) / फ़ाइल अपलोड | **PDF / Excel Files → Add new** → choose category → upload |
+| Add photos / फोटो जोड़ने हैं | **Photo Gallery → New album** → open it → *Upload photos* (select many at once) |
+| Add a new section or page / नया अनुभाग या पेज | **Website Sections → Add new** → *Home page* or *Separate page* |
+| See online admission forms / ऑनलाइन आवेदन देखें | **Admission Requests** → *Add as student* |
+| Add a student (gets a permanent ID) / विद्यार्थी जोड़ें | **Students → Add student** → note the **Student ID** (e.g. `AHS-2027-0001`) and give it to the parents |
+| Take fees and print receipt / शुल्क जमा व रसीद | **Fee Payments → Record payment** → choose student → amount → *Save & print receipt* |
+| See a student's dues / बकाया देखें | **Students → 🧾 Fees** (month-wise: paid / part paid / due / overdue; printable) |
+| Set fees for the new session / नए सत्र का शुल्क | **Fee Settings** → session months, class-wise fees, hostel, transport routes → Save |
+| Open / close admissions banner / प्रवेश बैनर | **Settings → Admissions open?** |
+| Give a teacher access / किसी को एक्सेस देना | **Settings → Admins → Add admin** (main admin only) |
+
+**What parents and students see on the website**
+- **Apply Now** → *Admissions* page → class-wise online form (Google Form).
+- **Fees** page → fee structure table, a **fee calculator** (class + new/old student + boys' hostel + transport route + from month → to month), and **My Fee Status**: Student ID + date of birth → total, paid, balance, month-wise status and receipts.
+- **Notices** page → notices, events, downloads and the **exam date sheet** (filter by class).
+- Sections/pages you create appear on the home page and/or in the footer.
+
+**Rules that keep records safe:** student IDs never change and are never reused; students are never deleted (set *Left* / *Passed Out*); receipts can't be edited, only **cancelled** with a reason; hostel is allowed for boys only.
+
+> While the Admin Panel is not connected (`assets/js/config.js` empty), the websites show the sample content from the `content.js` files. Once the Admin Panel has notices / events / downloads / albums, those **replace** the samples automatically.
 
 ---
 
@@ -26,7 +60,13 @@ jayhind-foundation-website/
 ├── activities.html       Trust: Activities (Adarsh High School + others)
 ├── gallery.html          Trust: Photo albums
 ├── contact.html          Trust: Contact + Support Us
+├── page.html             Trust: pages created in the Admin Panel
+├── admin-backend/        ★ Admin Panel code (Code.gs, Admin.html) + SETUP.md
 ├── assets/
+│   ├── js/config.js      ★ Admin Panel links (apiUrl, adminUrl): shared by both websites
+│   ├── js/live.js        Loads Admin Panel data (both websites; don't need to edit)
+│   ├── js/fees-calc.js   Fee calculation (same as in Code.gs; don't edit)
+│   ├── css/live.css      Styles for fees, exam sheet, sections, photo viewer
 │   ├── css/style.css     Trust: colours & design
 │   ├── js/content.js     ★ Trust: ALL editable details (phone, trustees, activities…)
 │   ├── js/main.js        Trust: site engine (don't need to edit)
@@ -38,7 +78,9 @@ jayhind-foundation-website/
     ├── academics.html    School: Classes, subjects, exams, timings
     ├── admissions.html   School: Process, eligibility, documents, FAQ
     ├── faculty.html      School: Teachers
-    ├── notices.html      School: Notices, events, downloads
+    ├── notices.html      School: Notices, events, downloads, exam date sheet
+    ├── fees.html         School: Fee structure, fee calculator, "My Fee Status"
+    ├── page.html         School: pages created in the Admin Panel
     ├── gallery.html      School: Photo albums
     ├── contact.html      School: Address, phone, map
     ├── disclosure.html   School: Public disclosure (recognition, UDISE, etc.)
@@ -217,6 +259,8 @@ For events, do the same with columns `date | title | details` and `eventsSheetCs
 ---
 
 ## 6. Admission / enquiry forms (Google Forms)
+
+> **With the Admin Panel you don't need this section:** `setup()` creates the class-wise admission form automatically and the website shows it on the Admissions page (`#apply`). The steps below are only for running without the Admin Panel.
 
 1. Create a Google Form (Name, Parent name, Class applying for, Phone, Village/City, Message).
 2. Click **Send** → link icon → copy the link.

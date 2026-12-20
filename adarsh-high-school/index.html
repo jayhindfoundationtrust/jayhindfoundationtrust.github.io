@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/live.css">
 </head>
 <body data-title-hi="आदर्श हाई स्कूल, पनवाड़ी, महोबा | यूपी बोर्ड, हिंदी माध्यम">
 <!-- Every text is written twice: lang="en" (English) and lang="hi" (Hindi). Edit both. -->
@@ -67,6 +68,11 @@
   </div>
 </div></section>
 
+<!-- SECTIONS ADDED FROM THE ADMIN PANEL (hidden when there are none) -->
+<section class="section" data-sections-wrap hidden><div class="container">
+  <div class="custom-sections" data-render="sections"></div>
+</div></section>
+
 <!-- WHY CHOOSE US -->
 <section class="section"><div class="container">
   <div class="section-head">
@@ -116,12 +122,15 @@
 <section class="section" style="padding-top:0"><div class="container">
   <div class="cta-band">
     <div><h2><span lang="en">Admissions are open</span><span lang="hi">प्रवेश प्रारंभ हैं</span></h2><p><span lang="en">Visit the school office, call us or apply online.</span><span lang="hi">विद्यालय कार्यालय आएँ, फ़ोन करें या ऑनलाइन आवेदन करें।</span></p></div>
-    <div class="btn-row"><a class="btn btn-gold" href="admissions.html"><span lang="en">Admission Details</span><span lang="hi">प्रवेश जानकारी</span></a><a class="btn btn-outline-light" data-tel href="#"><span lang="en">Call the Office</span><span lang="hi">कार्यालय को कॉल करें</span></a></div>
+    <div class="btn-row"><a class="btn btn-gold" href="admissions.html#apply"><span lang="en">Apply Online</span><span lang="hi">ऑनलाइन आवेदन</span></a><a class="btn btn-outline-light" href="fees.html"><span lang="en">Fee Details</span><span lang="hi">शुल्क विवरण</span></a><a class="btn btn-outline-light" data-tel href="#"><span lang="en">Call the Office</span><span lang="hi">कार्यालय को कॉल करें</span></a></div>
   </div>
 </div></section>
 </main>
 <div id="site-footer"></div>
 <script src="assets/js/content.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/fees-calc.js"></script>
+<script src="../assets/js/live.js"></script>
 </body>
 </html>
