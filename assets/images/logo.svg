@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Jayhind Foundation Trust logo">
+  <!-- TEMPORARY LOGO: replace this file with the scanned trust logo (see README.md) -->
+  <title>Jayhind Foundation Trust</title>
+  <circle cx="100" cy="100" r="94" fill="#1e4d3b"/>
+  <circle cx="100" cy="100" r="84" fill="none" stroke="#e48a2a" stroke-width="5"/>
+  <g stroke="#e48a2a" stroke-width="3" stroke-linecap="round" opacity=".9">
+    <path d="M100 30v14M100 156v14M30 100h14M156 100h14M50.5 50.5l10 10M139.5 139.5l10 10M149.5 50.5l-10 10M60.5 139.5l-10 10"/>
+  </g>
+  <circle cx="100" cy="100" r="50" fill="#fbf7ef"/>
+  <text x="100" y="114" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#1e4d3b">JFT</text>
+</svg>

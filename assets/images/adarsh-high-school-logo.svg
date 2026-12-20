@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img" aria-label="Adarsh High School crest">
+  <title>Adarsh High School</title>
+  <!-- Shield -->
+  <path d="M100 6 L190 34 V118 C190 176 150 214 100 234 C50 214 10 176 10 118 V34 Z" fill="#0f2c52" stroke="#c99a2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M100 20 L177 44 V118 C177 168 143 200 100 219 C57 200 23 168 23 118 V44 Z" fill="none" stroke="#c99a2e" stroke-width="1.6" opacity=".7"/>
+  <!-- Diya (lamp of knowledge) -->
+  <path d="M100 40 C114 58 115 76 100 88 C85 76 86 58 100 40 Z" fill="#f2b33d"/>
+  <path d="M100 58 C106 66 106 76 100 82 C94 76 94 66 100 58 Z" fill="#fff3c4"/>
+  <path d="M66 92 H134 C130 106 118 114 100 114 C82 114 70 106 66 92 Z" fill="#c99a2e"/>
+  <rect x="94" y="114" width="12" height="6" rx="2" fill="#c99a2e"/>
+  <!-- Open book -->
+  <path d="M100 136 C82 126 62 124 42 128 V170 C62 166 82 168 100 178 Z" fill="#ffffff" stroke="#c99a2e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M100 136 C118 126 138 124 158 128 V170 C138 166 118 168 100 178 Z" fill="#ffffff" stroke="#c99a2e" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#0f2c52" stroke-width="2" stroke-linecap="round" opacity=".45">
+    <path d="M52 140 C66 138 78 139 90 144"/><path d="M52 150 C66 148 78 149 90 154"/><path d="M52 160 C66 158 78 159 90 164"/>
+    <path d="M148 140 C134 138 122 139 110 144"/><path d="M148 150 C134 148 122 149 110 154"/><path d="M148 160 C134 158 122 159 110 164"/>
+  </g>
+  <!-- Initials -->
+  <text x="100" y="206" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="6" fill="#c99a2e">AHS</text>
+</svg>
