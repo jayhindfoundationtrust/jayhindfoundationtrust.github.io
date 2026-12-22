@@ -63,7 +63,7 @@ The code is published twice: once for the **website** (read-only data), once for
 > and "My Fee Status" says *Could not connect*.
 >
 > **10-second test:** open the 4a link with `?action=ping` added at the end, in an **Incognito** window
-> (`https://script.google.com/macros/s/…/exec?action=ping`). It must show `{"ok":true,"version":"1.3"}` (the newest version number).
+> (`https://script.google.com/macros/s/…/exec?action=ping`). It must show `{"ok":true,"version":"1.4"}` (the newest version number).
 > If it shows a Google sign-in page instead, that deployment is the wrong kind: redo 4a.
 
 ## Step 5: Connect the website
@@ -148,6 +148,22 @@ email and a verification number already filled in). In **Admin Panel → Admissi
 - Turning admissions off (**Settings → Admissions open? → No**) also stops new codes.
 - The `setup` function adds two questions at the top of the Google Form: *Parent's email* and *Verification number*.
   Do not delete or rename them.
+
+## Version 1.4: academic pages (do this once)
+
+Version 1.4 adds the academic pages (calendar, news bar, Student Corner, rules, links, facilities, committees,
+achievements, FAQ), a fee disclaimer, and *hostel for boys only / hostel OR transport* in the admission form.
+1. Copy-paste the new **Code.gs** and **Admin.html** into Apps Script → Save.
+2. Choose **setup** → **Run**. It creates the 9 new tabs and fills them **once** with starter content
+   (the same content the website already shows), and changes the admission form's facility questions:
+   the form now asks the student's gender, then shows *None / Boys' hostel / School transport* to boys and
+   *None / School transport* to girls. Old applications are kept and still read correctly.
+3. **Deploy → Manage deployments** → for **both** deployments: ✏️ Edit → Version: **New version** → **Deploy**.
+4. Open the website-data link with `?action=ping`: it must show `{"ok":true,"version":"1.4"}`.
+5. In the Admin Panel, replace the placeholders: committee members (`[Name]`), and add the festival holidays
+   (Holi, Diwali, Eid…) to **Academic Calendar** as the UP Government list is announced.
+
+If you delete starter rows in the Admin Panel, running setup again will **not** bring them back.
 
 ## Updating the code later
 

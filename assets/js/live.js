@@ -23,7 +23,28 @@
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    shirt: '<path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
+    check: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>',
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+    bed: '<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M19 17H6"/>',
+    flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+    monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    camera: '<path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',
+    plus: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    leaf: '<path d="M5 19c0-9 6-14 15-15-1 9-6 15-15 15z"/><path d="M5 19 13 11"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    grad: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'
   };
   const icon = (n, cls) => `<svg class="${cls || "icon"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ""}</svg>`;
   const CFG = window.SITE_CONFIG || {};
@@ -67,8 +88,18 @@
       if (typeof st.admissionsOpen === "boolean") S.admissionsOpen = st.admissionsOpen;
       if (st.admissionsText) { S.admissionsText = st.admissionsText; S.admissionsText_hi = st.admissionsText_hi; }
       S.feeNote = st.feeNote; S.feeNote_hi = st.feeNote_hi; S.hostelNote = st.hostelNote; S.hostelNote_hi = st.hostelNote_hi;
+      if (st.feeDisclaimer) { S.feeDisclaimer = st.feeDisclaimer; S.feeDisclaimer_hi = st.feeDisclaimer_hi; }
+      if (typeof st.tickerOn === "boolean") S.tickerOn = st.tickerOn;
+      // academic pages: the Admin Panel list replaces the starter content (defaults.js) once that tab exists
+      ["calendar", "facilities", "corner", "links", "rules", "faq", "committees", "achievements"].forEach((k) => { if (Array.isArray(d[k])) S[k] = d[k]; });
+      if (Array.isArray(d.ticker)) S.tickerItems = d.ticker;
     }
   }
+
+  const todayStr = (() => { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); })();
+  const linkTo = (u) => (u ? ` href="${esc(u)}"${linkAttrs(u)}` : "");
+  const empty = (en, hi, ic) => `<p class="live-empty">${icon(ic || "info")}${bi(en, hi)}</p>`;
+  const byOrderThenDate = (a, b) => ymd(b.date) - ymd(a.date);
 
   /* ---------- new renderers ---------- */
 
@@ -262,6 +293,229 @@
     window.addEventListener("pageshow", (e) => { if (e.persisted) { email = ""; f1.reset(); f2.reset(); el.querySelector(".open-form").href = "#"; step(1); } });
   };
 
+  /* ---------- news bar (top of every page) ---------- */
+  const baseTicker = R.ticker;
+  R.ticker = function (el) {
+    if (S.tickerOn === false) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    const items = (S.tickerItems || []).filter((t) => (t.text || t.text_hi) && (!t.until || t.until >= todayStr));
+    if (!items.length) { baseTicker(el); return; }      // nothing added in the Admin Panel: latest notices
+    const row = items.map((t) => `<span>${t.link ? `<a href="${esc(t.link)}"${linkAttrs(t.link)}>${L(t, "text")}</a>` : L(t, "text")}</span>`).join("");
+    el.className = "ticker";
+    el.innerHTML = `<div class="container ticker-in"><strong class="ticker-label">${icon("info")}${bi("Latest", "नवीनतम")}</strong>
+      <div class="ticker-track" aria-live="off"><div class="ticker-move">${row}${row}</div></div>
+      <a class="ticker-all" href="notices.html">${bi("All notices", "सभी सूचनाएँ")}</a></div>`;
+  };
+
+  /* ---------- academic calendar ---------- */
+  const CAL_TYPES = {
+    holiday: ["Holiday", "अवकाश"], vacation: ["Vacation", "दीर्घावकाश"], exam: ["Exam", "परीक्षा"],
+    ptm: ["PTM", "अभिभावक बैठक"], event: ["Event", "कार्यक्रम"], activity: ["Activity", "गतिविधि"], other: ["Other", "अन्य"]
+  };
+  const calType = (t) => (CAL_TYPES[t] ? t : "other");
+  const dObj = (s) => { const t = ymd(s); return t ? new Date(t) : null; };
+  const dShort = (s) => { const d = dObj(s); return d ? bi(`${d.getDate()} ${MONTHS[d.getMonth()]}`, `${d.getDate()} ${A.MONTHS_HI_SHORT ? A.MONTHS_HI_SHORT[d.getMonth()] : MONTHS_HI[d.getMonth()]}`) : ""; };
+  const weekday = (s) => { const d = dObj(s); return d ? bi(d.toLocaleDateString("en-IN", { weekday: "short" }), d.toLocaleDateString("hi-IN", { weekday: "short" })) : ""; };
+  // calendar entries + school events + one entry per exam (first to last paper)
+  function calItems() {
+    const out = (S.calendar || []).map((c) => Object.assign({}, c, { type: calType(c.type) }));
+    (S.events || []).filter(forThisSite).forEach((e) => { if (e.date) out.push({ date: e.date, title: e.title, title_hi: e.title_hi, details: e.details, details_hi: e.details_hi, type: "event" }); });
+    const ex = {};
+    (S.exams || []).forEach((r) => { if (!r.date) return; const k = r.exam; ex[k] = ex[k] || { title: r.exam, title_hi: r.exam_hi, date: r.date, endDate: r.date, type: "exam", link: "notices.html#exams" };
+      if (r.date < ex[k].date) ex[k].date = r.date; if (r.date > ex[k].endDate) ex[k].endDate = r.date; });
+    Object.keys(ex).forEach((k) => { if (ex[k].endDate === ex[k].date) ex[k].endDate = ""; out.push(ex[k]); });
+    return out.filter((c) => ymd(c.date)).sort((a, b) => ymd(a.date) - ymd(b.date));
+  }
+  const calEnd = (c) => (c.endDate && ymd(c.endDate) > ymd(c.date) ? c.endDate : c.date);
+  function calRow(c) {
+    const d = dObj(c.date), range = calEnd(c) !== c.date;
+    const days = range ? Math.round((ymd(c.endDate) - ymd(c.date)) / 864e5) + 1 : 0;
+    const past = calEnd(c) < todayStr, now = c.date <= todayStr && calEnd(c) >= todayStr;
+    const T = CAL_TYPES[c.type];
+    return `<li class="cal-item t-${c.type}${past ? " past" : ""}${now ? " now" : ""}">
+      <div class="cal-date"><strong>${d.getDate()}</strong><span>${weekday(c.date)}</span></div>
+      <div class="cal-body"><h4>${c.link ? `<a href="${esc(c.link)}">${L(c, "title")}</a>` : L(c, "title")}</h4>
+        <p class="cal-meta"><span class="cal-chip">${bi(T[0], T[1])}</span>${range ? `${dShort(c.date)} – ${dShort(c.endDate)} · ${days} ${bi("days", "दिन")}` : ""}${now ? ` <span class="cal-today">${bi("Today", "आज")}</span>` : ""}</p>
+        ${c.details ? `<p class="cal-details">${L(c, "details")}</p>` : ""}</div></li>`;
+  }
+  R.calendar = function (el) {
+    const all = calItems();
+    if (!all.length) { el.innerHTML = empty("The academic calendar will be published here.", "शैक्षणिक कैलेंडर यहाँ प्रकाशित किया जाएगा।", "calendar"); return; }
+    const filters = [["all", "All", "सभी"], ["holiday", "Holidays", "अवकाश"], ["exam", "Exams", "परीक्षाएँ"], ["event", "Events", "कार्यक्रम"], ["ptm", "PTM", "अभिभावक बैठक"]];
+    const sel = el.dataset.f || "all";
+    const pdf = S.academicCalendarUrl ? `<a class="btn btn-sm btn-outline" href="${esc(S.academicCalendarUrl)}" target="_blank" rel="noopener">${icon("download", "icon icon-sm")}${bi("Calendar PDF", "कैलेंडर PDF")}</a>` : "";
+    el.innerHTML = `<div class="cal-tools"><div class="chips" role="tablist">${filters.map(([k, en, hi]) => `<button type="button" class="chip-btn${k === sel ? " on" : ""}" data-f="${k}" aria-pressed="${k === sel}">${bi(en, hi)}</button>`).join("")}</div>
+        <div class="cal-legend">${["holiday", "exam", "event", "ptm"].map((k) => `<span class="lg t-${k}">${bi(CAL_TYPES[k][0], CAL_TYPES[k][1])}</span>`).join("")}${pdf}</div></div>
+      <div class="cal-months"></div>`;
+    const box = el.querySelector(".cal-months");
+    const draw = (f) => {
+      const list = all.filter((c) => f === "all" || c.type === f || (f === "holiday" && c.type === "vacation"));
+      const months = {};
+      list.forEach((c) => { const k = c.date.slice(0, 7); (months[k] = months[k] || []).push(c); });
+      const keys = Object.keys(months).sort();
+      const thisMonth = todayStr.slice(0, 7);
+      box.innerHTML = keys.length ? keys.map((k) => `<section class="cal-month${k === thisMonth ? " current" : ""}${k < thisMonth ? " past" : ""}" id="m-${k}">
+          <h3>${ymText(k)}${k === thisMonth ? ` <span class="cal-today">${bi("This month", "इस माह")}</span>` : ""}</h3>
+          <ul class="cal-list">${months[k].map(calRow).join("")}</ul></section>`).join("")
+        : empty("Nothing in this category yet.", "इस श्रेणी में अभी कुछ नहीं है।", "calendar");
+      if (A.reveal) A.reveal();
+    };
+    el.querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => {
+      el.dataset.f = b.dataset.f;
+      el.querySelectorAll(".chip-btn").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      draw(b.dataset.f);
+    }));
+    draw(sel);
+    // open at the current month the first time
+    if (!el.dataset.scrolled) { el.dataset.scrolled = "1"; const cur = box.querySelector(".cal-month.current"); if (cur && location.hash === "") setTimeout(() => cur.scrollIntoView({ block: "start", behavior: "smooth" }), 300); }
+  };
+  R.holidays = function (el) {
+    const list = calItems().filter((c) => c.type === "holiday" || c.type === "vacation");
+    if (!list.length) { el.innerHTML = empty("The holiday list will be published here.", "अवकाश सूची यहाँ प्रकाशित की जाएगी।", "calendar"); return; }
+    el.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>${bi("Date", "तिथि")}</th><th>${bi("Day", "दिन")}</th><th>${bi("Holiday", "अवकाश")}</th><th class="num">${bi("Days", "दिन")}</th></tr></thead><tbody>
+      ${list.map((c) => { const range = calEnd(c) !== c.date; const days = range ? Math.round((ymd(c.endDate) - ymd(c.date)) / 864e5) + 1 : 1;
+        return `<tr class="${calEnd(c) < todayStr ? "past" : ""}"><td>${fmtDate(c.date)}${range ? " – " + fmtDate(c.endDate) : ""}</td><td>${weekday(c.date)}</td><td>${L(c, "title")}</td><td class="num">${days}</td></tr>`; }).join("")}
+      </tbody></table></div>`;
+  };
+  // home page: what is coming up
+  R.upcoming = function (el, limit) {
+    const list = calItems().filter((c) => calEnd(c) >= todayStr).slice(0, limit || 5);
+    if (!list.length) { R.events(el, limit); return; }
+    el.innerHTML = list.map((c) => { const d = dObj(c.date), T = CAL_TYPES[c.type];
+      return `<li><div class="date-badge t-${c.type}"><strong>${d.getDate()}</strong><span>${bi(MONTHS[d.getMonth()], (A.MONTHS_HI_SHORT || MONTHS_HI)[d.getMonth()])}</span></div>
+        <div><h3>${L(c, "title")}</h3><p><span class="cal-chip t-${c.type}">${bi(T[0], T[1])}</span>${calEnd(c) !== c.date ? ` ${bi("till", "तक")} ${dShort(c.endDate)}` : ""}${c.details ? " · " + L(c, "details") : ""}</p></div></li>`; }).join("");
+  };
+
+  /* ---------- facilities ---------- */
+  R.facilities = function (el, limit) {
+    const list = (S.facilities || []).slice(0, limit || 999);
+    if (!list.length) { el.innerHTML = empty("Details of our facilities will be published here.", "सुविधाओं का विवरण यहाँ प्रकाशित किया जाएगा।"); return; }
+    el.innerHTML = list.map((f) => `<article class="fac-card${f.image ? " has-img" : ""}">
+        <div class="fac-media">${f.image ? `<img src="${thumb(f.image, 900)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="fac-ic">${icon(IC[f.icon] ? f.icon : "star")}</span></div>
+        <div class="fac-body"><h3>${L(f, "title")}</h3>${LT(f, "body")}</div></article>`).join("");
+  };
+
+  /* ---------- student corner (class-wise) ---------- */
+  const CORNER_TYPES = [["homework", "Homework", "गृहकार्य", "pencil"], ["timetable", "Timetable", "समय-सारिणी", "table"], ["syllabus", "Syllabus", "पाठ्यक्रम", "list"],
+    ["books", "Book List", "पुस्तक सूची", "book"], ["material", "Study Material", "अध्ययन सामग्री", "file"], ["other", "Other", "अन्य", "info"]];
+  const cornerType = (t) => CORNER_TYPES.filter((x) => x[0] === t)[0] || CORNER_TYPES[5];
+  R.corner = function (el) {
+    const all = (S.corner || []).slice();
+    let cls = el.dataset.cls; if (cls === undefined) { try { cls = localStorage.getItem("jh-class") || ""; } catch (e) { cls = ""; } }
+    let typ = el.dataset.typ || "";
+    const classes = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+    el.innerHTML = `<div class="corner-tools">
+        <div class="corner-classes"><span class="lbl">${bi("Class", "कक्षा")}</span>${classes.map((c) => `<button type="button" class="cls-btn" data-c="${c}">${c}</button>`).join("")}<button type="button" class="cls-btn all" data-c="">${bi("All", "सभी")}</button></div>
+        <div class="chips">${[["", "Everything", "सभी"]].concat(CORNER_TYPES.slice(0, 5)).map(([k, en, hi]) => `<button type="button" class="chip-btn" data-t="${k}">${bi(en, hi)}</button>`).join("")}</div>
+      </div><div class="corner-list"></div>`;
+    const box = el.querySelector(".corner-list");
+    const draw = () => {
+      el.dataset.cls = cls; el.dataset.typ = typ;
+      el.querySelectorAll(".cls-btn").forEach((b) => b.classList.toggle("on", b.dataset.c === cls));
+      el.querySelectorAll(".chip-btn").forEach((b) => b.classList.toggle("on", b.dataset.t === typ));
+      const list = all.filter((x) => (!cls || x.class === cls || x.class === "All" || !x.class) && (!typ || x.type === typ || (typ === "material" && !CORNER_TYPES.some((t) => t[0] === x.type))))
+        .sort((a, b) => (a.type === "homework" ? 0 : 1) - (b.type === "homework" ? 0 : 1) || byOrderThenDate(a, b));
+      box.innerHTML = list.length ? list.map((x) => {
+        const T = cornerType(x.type);
+        const due = x.dueDate ? (x.dueDate < todayStr ? "over" : x.dueDate === todayStr ? "today" : "soon") : "";
+        return `<article class="corner-item t-${T[0]}"><span class="ci-ic">${icon(T[3])}</span><div class="ci-body">
+          <p class="ci-meta"><span class="cal-chip">${bi(T[1], T[2])}</span>${x.class && x.class !== "All" ? `<span>${bi("Class", "कक्षा")} ${esc(x.class)}</span>` : `<span>${bi("All classes", "सभी कक्षाएँ")}</span>`}${x.subject ? `<span>${L(x, "subject")}</span>` : ""}${x.date ? `<span>${fmtDate(x.date)}</span>` : ""}</p>
+          <h3>${L(x, "title")}</h3>${x.details ? LT(x, "details") : ""}
+          ${due ? `<p class="ci-due ${due}">${icon("clock", "icon icon-sm")}${due === "over" ? bi("Was due on", "जमा करने की तिथि थी") : due === "today" ? bi("Due today", "आज जमा करें") : bi("Submit by", "जमा करने की तिथि")} ${fmtDate(x.dueDate)}</p>` : ""}</div>
+          ${x.link ? `<a class="btn btn-sm btn-navy"${linkTo(x.link)}>${icon(/drive\.google|\.pdf|\.xlsx?|\.docx?/i.test(x.link) ? "download" : "external", "icon icon-sm")}${bi("Open", "खोलें")}</a>` : ""}</article>`;
+      }).join("") : empty(cls ? `Nothing posted for Class ${cls} yet.` : "Nothing posted yet.", cls ? `कक्षा ${cls} के लिए अभी कुछ नहीं डाला गया है।` : "अभी कुछ नहीं डाला गया है।", "book");
+      if (A.reveal) A.reveal();
+    };
+    el.querySelectorAll(".cls-btn").forEach((b) => b.addEventListener("click", () => { cls = b.dataset.c; try { localStorage.setItem("jh-class", cls); } catch (e) { /* ignore */ } draw(); }));
+    el.querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => { typ = b.dataset.t; draw(); }));
+    draw();
+  };
+
+  /* ---------- important links ---------- */
+  R.links = function (el) {
+    const list = (S.links || []).filter((x) => x.url);
+    if (!list.length) { el.innerHTML = empty("Important links will be published here.", "महत्वपूर्ण लिंक यहाँ प्रकाशित किए जाएँगे।"); return; }
+    const cats = Array.from(new Set(list.map((x) => x.category || "Other")));
+    const CAT_HI = { "Board & Results": "बोर्ड एवं परिणाम", Scholarships: "छात्रवृत्ति", "Free e-books & learning": "निःशुल्क ई-पुस्तकें एवं अध्ययन", "Student services": "विद्यार्थी सेवाएँ", Other: "अन्य" };
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+    el.innerHTML = cats.map((c) => `<div class="link-group"><h2 class="group-title">${bi(esc(c), esc(CAT_HI[c] || c))}</h2><div class="link-grid">
+      ${list.filter((x) => (x.category || "Other") === c).map((x) => `<a class="link-card" href="${esc(x.url)}" target="_blank" rel="noopener">
+        <span class="lc-ic">${icon("external")}</span><span class="lc-body"><strong>${L(x, "title")}</strong>${x.details ? `<span>${L(x, "details")}</span>` : ""}<small>${esc(host(x.url))}</small></span></a>`).join("")}
+      </div></div>`).join("");
+  };
+
+  /* ---------- rules & uniform ---------- */
+  const RULE_CATS = { timings: ["School Timings", "विद्यालय का समय", "clock"], uniform: ["Uniform", "गणवेश", "shirt"], attendance: ["Attendance", "उपस्थिति", "check"],
+    conduct: ["Code of Conduct", "आचार संहिता", "shield"], parents: ["For Parents", "अभिभावकों हेतु", "users"], hostel: ["Hostel", "छात्रावास", "bed"], transport: ["Transport", "वाहन", "bus"], other: ["Other", "अन्य", "info"] };
+  R.rules = function (el) {
+    const list = S.rules || [];
+    if (!list.length) { el.innerHTML = empty("School rules will be published here.", "विद्यालय के नियम यहाँ प्रकाशित किए जाएँगे।"); return; }
+    const cat = (r) => (RULE_CATS[r.category] ? r.category : "other");
+    const used = Object.keys(RULE_CATS).filter((k) => list.some((r) => cat(r) === k));
+    el.innerHTML = `<nav class="chips rule-nav">${used.map((k) => `<a class="chip-btn" href="#r-${k}">${icon(RULE_CATS[k][2], "icon icon-sm")}${bi(RULE_CATS[k][0], RULE_CATS[k][1])}</a>`).join("")}</nav>
+      <div class="rule-grid">${used.map((k) => list.filter((r) => cat(r) === k).map((r, i) => `<article class="rule-card"${i === 0 ? ` id="r-${k}"` : ""}>
+        <div class="rule-head"><span class="rule-ic">${icon(RULE_CATS[k][2])}</span><div><small>${bi(RULE_CATS[k][0], RULE_CATS[k][1])}</small><h3>${L(r, "title")}</h3></div></div>
+        <div class="rule-body">${LT(r, "body")}</div></article>`).join("")).join("")}</div>`;
+  };
+
+  /* ---------- FAQ (with search on the FAQ page) ---------- */
+  const FAQ_HI = { Admission: "प्रवेश", Fees: "शुल्क", "Hostel & Transport": "छात्रावास एवं वाहन", General: "सामान्य", Exams: "परीक्षा", Other: "अन्य" };
+  R.faq = function (el, limit) {
+    const want = (el.dataset.cat || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const all = (S.faq || []).filter((q) => !want.length || want.indexOf(q.category) >= 0);
+    if (!all.length) { el.innerHTML = empty("Questions and answers will be published here.", "प्रश्न एवं उत्तर यहाँ प्रकाशित किए जाएँगे।"); return; }
+    const item = (q) => `<details><summary>${L(q, "question")}</summary><div class="faq-a">${LT(q, "answer")}</div></details>`;
+    if (!el.dataset.full) { el.innerHTML = all.slice(0, limit || 999).map(item).join(""); return; }
+    const cats = Array.from(new Set(all.map((q) => q.category || "Other")));
+    el.innerHTML = `<div class="faq-tools"><label class="faq-search">${icon("search")}<input type="search" placeholder="${A.getLang() === "hi" ? "प्रश्न खोजें…" : "Search questions…"}" aria-label="Search"></label>
+        <div class="chips"><button type="button" class="chip-btn on" data-c="">${bi("All", "सभी")}</button>${cats.map((c) => `<button type="button" class="chip-btn" data-c="${esc(c)}">${bi(esc(c), esc(FAQ_HI[c] || c))}</button>`).join("")}</div></div>
+      <div class="faq-list"></div>`;
+    const box = el.querySelector(".faq-list"), inp = el.querySelector("input");
+    let cat = "";
+    const draw = () => {
+      const q = inp.value.trim().toLowerCase();
+      const list = all.filter((x) => (!cat || (x.category || "Other") === cat) && (!q || [x.question, x.question_hi, x.answer, x.answer_hi].join(" ").toLowerCase().indexOf(q) >= 0));
+      box.innerHTML = list.length ? list.map(item).join("") : empty("No question matches your search.", "आपकी खोज से कोई प्रश्न नहीं मिला।", "search");
+    };
+    inp.addEventListener("input", draw);
+    el.querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => { cat = b.dataset.c; el.querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+    draw();
+  };
+
+  /* ---------- committees ---------- */
+  function memberRows(text) {
+    return String(text || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+      const m = /^(.*?)\s+(?:[–—-]|\|)\s+(.*)$/.exec(l);
+      return `<li><strong>${esc(m ? m[1] : l)}</strong>${m ? `<span>${esc(m[2])}</span>` : ""}</li>`;
+    }).join("");
+  }
+  R.committees = function (el) {
+    const list = S.committees || [];
+    if (!list.length) { el.innerHTML = empty("Committee details will be published here.", "समितियों का विवरण यहाँ प्रकाशित किया जाएगा।", "users"); return; }
+    el.innerHTML = list.map((c) => `<article class="com-card"><div class="com-head"><span class="com-ic">${icon("users")}</span><h3>${L(c, "title")}</h3></div>
+      ${c.about ? `<div class="com-about">${LT(c, "about")}</div>` : ""}
+      ${c.members ? bi(`<ul class="members">${memberRows(c.members)}</ul>`, c.members_hi ? `<ul class="members">${memberRows(c.members_hi)}</ul>` : "") : ""}</article>`).join("");
+  };
+
+  /* ---------- achievements & alumni ---------- */
+  R.achievements = function (el, limit) {
+    const type = el.dataset.type || "";
+    const list = (S.achievements || []).filter((a) => !type || (a.type || "achievement") === type).slice(0, limit || 999);
+    if (!list.length) {
+      el.innerHTML = type === "alumni" ? empty("Stories of our former students will appear here.", "हमारे पूर्व छात्रों की कहानियाँ यहाँ दिखाई देंगी।", "grad")
+        : empty("Achievements will be added here soon.", "उपलब्धियाँ जल्द ही यहाँ जोड़ी जाएँगी।", "trophy");
+      return;
+    }
+    el.innerHTML = list.map((a) => `<article class="ach-card${a.image ? " has-img" : ""}">
+      <div class="ach-media">${a.image ? `<img src="${thumb(a.image, 800)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="ach-ic">${icon(a.type === "alumni" ? "grad" : "trophy")}</span>${a.year ? `<span class="ach-year">${esc(a.year)}</span>` : ""}</div>
+      <div class="ach-body"><h3>${L(a, "title")}</h3>${a.body ? LT(a, "body") : ""}</div></article>`).join("");
+  };
+
+  /* ---------- fee disclaimer ---------- */
+  const disclaimerHtml = () => `<div class="fee-disclaimer" role="note">${icon("info")}<p>${bi(esc(S.feeDisclaimer || "The fees shown here are tentative and only for guidance. The final fee is confirmed by the school office at the time of admission. Please contact the school office for the exact amount."),
+    esc(S.feeDisclaimer_hi || "यहाँ दिखाया गया शुल्क अनुमानित है और केवल जानकारी के लिए है। अंतिम शुल्क प्रवेश के समय विद्यालय कार्यालय द्वारा तय किया जाता है। सही राशि के लिए कृपया विद्यालय कार्यालय से संपर्क करें।"))}</p></div>`;
+  R.feedisclaimer = function (el) { el.innerHTML = disclaimerHtml(); };
+
   /* ---------- FEES ---------- */
   function feeReady(el) {
     if (S.fees && S.fees.classes && S.fees.classes.length) return true;
@@ -317,18 +571,33 @@
     el.innerHTML = `<form class="fee-form" onsubmit="return false">
         <label>${bi("Class", "कक्षा")}<select name="class">${F.classes.slice().sort((a, b) => a.class - b.class).map((c) => opt(c.class, (hi ? "कक्षा " : "Class ") + esc(c.class))).join("")}</select></label>
         <label>${bi("Admission", "प्रवेश")}<select name="newAdmission">${opt("Yes", hi ? "नया प्रवेश" : "New admission", true)}${opt("No", hi ? "पुराना विद्यार्थी" : "Existing student")}</select></label>
+        <label>${bi("Student", "विद्यार्थी")}<select name="gender">${opt("Boy", hi ? "बालक" : "Boy", true)}${opt("Girl", hi ? "बालिका" : "Girl")}</select></label>
         <label>${bi("Boys' hostel", "बालक छात्रावास")}<select name="hostel">${opt("No", hi ? "नहीं" : "No", true)}${opt("Yes", hi ? "हाँ" : "Yes")}</select></label>
         <label>${bi("School transport", "विद्यालय वाहन")}<select name="route">${opt("", hi ? "नहीं" : "No", true)}${(F.routes || []).map((r) => opt(r.id, esc(hi ? r.route_hi || r.route : r.route))).join("")}</select></label>
         <label>${bi("From month", "किस माह से")}<select name="feeFrom">${months.map((m, i) => opt(m, ymTextPlain(m, hi), i === 0)).join("")}</select></label>
         <label>${bi("To month", "किस माह तक")}<select name="feeTo">${months.map((m, i) => opt(m, ymTextPlain(m, hi), i === months.length - 1)).join("")}</select></label>
       </form>
-      <p class="hostel-note">${icon("info")}${bi(esc(S.hostelNote || "Hostel is available for boys only."), esc(S.hostelNote_hi || "छात्रावास केवल बालकों के लिए उपलब्ध है।"))}</p>
+      <p class="hostel-note">${icon("info")}<span class="fee-hint"></span></p>
       <div class="fee-result" aria-live="polite"></div>`;
-    const form = el.querySelector("form"), out = el.querySelector(".fee-result");
+    const form = el.querySelector("form"), out = el.querySelector(".fee-result"), hint = el.querySelector(".fee-hint");
+    // hostel OR transport (never both); hostel only for boys
+    const sync = () => {
+      const girl = form.gender.value === "Girl";
+      if (girl) form.hostel.value = "No";
+      if (form.hostel.value === "Yes") form.route.value = "";
+      form.hostel.disabled = girl || form.route.value !== "";
+      form.route.disabled = form.hostel.value === "Yes";
+      hint.innerHTML = girl ? bi(esc(S.hostelNote || "Hostel is available for boys only."), esc(S.hostelNote_hi || "छात्रावास केवल बालकों के लिए उपलब्ध है।"))
+        : form.hostel.value === "Yes" ? bi("Hostel students do not need school transport. To choose transport, set hostel to “No”.", "छात्रावास में रहने वाले विद्यार्थियों को वाहन की आवश्यकता नहीं होती। वाहन चुनने के लिए छात्रावास “नहीं” करें।")
+        : form.route.value ? bi("Transport is selected, so hostel is not available. To choose hostel, set transport to “No”.", "वाहन चुना गया है, इसलिए छात्रावास उपलब्ध नहीं है। छात्रावास चुनने के लिए वाहन “नहीं” करें।")
+        : bi("Choose either the boys' hostel or school transport (not both).", "बालक छात्रावास या विद्यालय वाहन में से कोई एक चुनें (दोनों नहीं)।");
+    };
     const calc = () => {
+      sync();
       const st = {}; Array.from(form.elements).forEach((x) => { if (x.name) st[x.name] = x.value; });
       if (st.feeTo < st.feeFrom) { out.innerHTML = `<p class="live-empty">${bi("“To month” must be after “From month”.", "“किस माह तक” बाद का माह होना चाहिए।")}</p>`; return; }
-      out.innerHTML = statementHtml(window.feeStatement(st, F, []), "");
+      if (st.gender === "Girl") st.hostel = "No";
+      out.innerHTML = statementHtml(window.feeStatement(st, F, []), "") + disclaimerHtml();
     };
     form.addEventListener("change", calc);
     calc();

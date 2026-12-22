@@ -26,6 +26,15 @@ Changes appear on the website within about **5 minutes**. / बदलाव ल�
 
 | I want to… / मुझे करना है… | In the Admin Panel |
 |---|---|
+| Scrolling news bar (top of every page) / समाचार पट्टी | **Scrolling News Bar → Add new** → message + optional *Show until* date (on/off: **Settings → Website**) |
+| Holidays, vacations, PTM, events / अवकाश, PTM | **Academic Calendar → Add new** → date (+ *To date* for vacations) → type |
+| Homework, timetable, syllabus, book list / गृहकार्य, समय-सारिणी | **Student Corner → Add new** → class → type → attach file or paste link (homework: *Submit by* date) |
+| Rules, uniform, timings, parents' guide / नियम, गणवेश | **Rules & Uniform** (one card each, points one per line) |
+| Important links (UP Board, scholarships…) / महत्वपूर्ण लिंक | **Important Links → Add new** |
+| Facilities with photos / सुविधाएँ | **Facilities** → edit a card → upload a real photo |
+| Committees (SMC, anti-bullying, safety, grievance) / समितियाँ | **Committees** → members one per line as `Name – Role` |
+| Achievements and alumni / उपलब्धियाँ, पूर्व छात्र | **Achievements & Alumni → Add new** → type *Achievement* or *Alumni* |
+| FAQ / सामान्य प्रश्न | **FAQ → Add new** → question + answer + group |
 | Put up a notice (with PDF / Excel / photo) / सूचना लगानी है | **Notice Board → Add new** → title (English + हिंदी) → attach file → Save |
 | Publish the exam date sheet / परीक्षा कार्यक्रम | **Exam Date Sheet → Add new** → one row per paper → *Save & add next* |
 | Upload syllabus, results, fee list (PDF / Excel) / फ़ाइल अपलोड | **PDF / Excel Files → Add new** → choose category → upload |
@@ -35,17 +44,18 @@ Changes appear on the website within about **5 minutes**. / बदलाव ल�
 | Add a student (gets a permanent ID) / विद्यार्थी जोड़ें | **Students → Add student** → note the **Student ID** (e.g. `AHS-2027-0001`) and give it to the parents |
 | Take fees and print receipt / शुल्क जमा व रसीद | **Fee Payments → Record payment** → choose student → amount → *Save & print receipt* |
 | See a student's dues / बकाया देखें | **Students → 🧾 Fees** (month-wise: paid / part paid / due / overdue; printable) |
-| Set fees for the new session / नए सत्र का शुल्क | **Fee Settings** → session months, class-wise fees, hostel, transport routes → Save |
+| Set fees for the new session / नए सत्र का शुल्क | **Fee Settings** → session months, class-wise fees, hostel, transport routes, *disclaimer* text → Save |
 | Open / close admissions banner / प्रवेश बैनर | **Settings → Admissions open?** |
 | Give a teacher access / किसी को एक्सेस देना | **Settings → Admins → Add admin** (main admin only) |
 
 **What parents and students see on the website**
 - **Apply Now** → *Admissions* page → verify email with a 6-digit code → **Open Admission Form** (class-wise Google Form, opens in a new tab).
-- **Fees** page → fee structure table, a **fee calculator** (class + new/old student + boys' hostel + transport route + from month → to month), and **My Fee Status**: Student ID + date of birth → total, paid, balance, month-wise status and receipts.
+- **Fees** page → fee structure table, a **fee calculator** (class + new/old student + boy/girl + boys' hostel **or** transport route, not both + from month → to month; a "fees are tentative" note is shown), and **My Fee Status**: Student ID + date of birth → total, paid, balance, month-wise status and receipts.
 - **Notices** page → notices, events, downloads and the **exam date sheet** (filter by class).
+- **Academics** menu → Academic Calendar (with holiday list), Student Corner (choose class → homework, timetable, syllabus, book list), Rules & Uniform, Important Links. **About** menu → Facilities, Committees, Achievements & Alumni. **Admissions** menu → FAQ (searchable).
 - Sections/pages you create appear on the home page and/or in the footer.
 
-**Rules that keep records safe:** student IDs never change and are never reused; students are never deleted (set *Left* / *Passed Out*); receipts can't be edited, only **cancelled** with a reason; hostel is allowed for boys only.
+**Rules that keep records safe:** student IDs never change and are never reused; students are never deleted (set *Left* / *Passed Out*); receipts can't be edited, only **cancelled** with a reason; hostel is allowed for boys only, and a student takes **either** the hostel **or** school transport (the admission form asks gender first and shows hostel only to boys).
 
 > While the Admin Panel is not connected (`assets/js/config.js` empty), the websites show the sample content from the `content.js` files. Once the Admin Panel has notices / events / downloads / albums, those **replace** the samples automatically.
 
@@ -84,10 +94,19 @@ jayhind-foundation-website/
     ├── gallery.html      School: Photo albums
     ├── contact.html      School: Address, phone, map
     ├── disclosure.html   School: Public disclosure (recognition, UDISE, etc.)
+    ├── calendar.html     School: Academic calendar + holiday list
+    ├── student-corner.html School: Class-wise homework, timetable, syllabus, book list
+    ├── facilities.html   School: Facilities with photos
+    ├── rules.html        School: Timings, uniform, attendance, conduct, parents' guide
+    ├── committees.html   School: SMC, anti-bullying, child safety, grievance, PTA
+    ├── achievements.html School: Achievements, toppers, alumni
+    ├── faq.html          School: Frequently asked questions (searchable)
+    ├── links.html        School: Important links (UP Board, scholarships, e-books)
     └── assets/
         ├── css/style.css School: colours & design
         ├── js/content.js ★ School: ALL editable details (notices, teachers, toppers…)
         ├── js/main.js    School: site engine (don't need to edit)
+        ├── js/defaults.js School: starter content for the academic pages (used until the Admin Panel is connected)
         └── images/       School: logo.svg (+ logo-1000.png / logo-300.png for print & WhatsApp), photos
 ```
 
@@ -209,7 +228,7 @@ Edit only the words between tags like `<p>` and `</p>`.
 
 ### Change colours
 At the top of each `assets/css/style.css`, change the colour codes in `:root`
-(school: navy `--navy` and gold `--gold`; trust: green `--green` and saffron `--saffron`).
+(school: shades of blue `--navy-3`, `--navy`, `--navy-2`, `--gold` (bright blue accent), `--gold-2`, `--gold-soft`; trust: green `--green` and saffron `--saffron`).
 
 ### Add a new activity to the trust
 In `assets/js/content.js` under `activities:` add:

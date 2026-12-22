@@ -23,10 +23,12 @@
   <p><span lang="en">Class-wise fees, boys' hostel and transport charges. Calculate your total, or check your fee status with your Student ID.</span><span lang="hi">कक्षावार शुल्क, बालक छात्रावास एवं वाहन शुल्क। कुल शुल्क की गणना करें या विद्यार्थी आईडी से अपनी शुल्क स्थिति देखें।</span></p>
 </div></section>
 
-<section class="section"><div class="container fee-tabs">
+<section class="section"><div class="container">
+  <div data-render="feedisclaimer"></div>
+</div><div class="container fee-tabs">
   <div class="fee-card" id="calc">
     <h2><i data-icon="target"></i><span lang="en">Fee Calculator</span><span lang="hi">शुल्क गणना</span></h2>
-    <p class="lead"><span lang="en">Choose class, hostel and transport to see the total fee for the months you need.</span><span lang="hi">कक्षा, छात्रावास एवं वाहन चुनें और आवश्यक माहों का कुल शुल्क देखें।</span></p>
+    <p class="lead"><span lang="en">Choose the class and either hostel or transport to see the estimated fee for the months you need.</span><span lang="hi">कक्षा तथा छात्रावास या वाहन में से एक चुनें और आवश्यक माहों का अनुमानित शुल्क देखें।</span></p>
     <div data-render="feecalc"></div>
   </div>
   <div class="fee-card" id="status">
@@ -40,10 +42,12 @@
   <div class="section-head"><p class="eyebrow"><span lang="en">Session fees</span><span lang="hi">सत्र शुल्क</span></p><h2><span lang="en">Class-wise Fee Structure</span><span lang="hi">कक्षावार शुल्क विवरण</span></h2>
     <p><span lang="en">All amounts in rupees (₹). Fees are payable at the school office; always collect a receipt.</span><span lang="hi">सभी राशि रुपये (₹) में। शुल्क विद्यालय कार्यालय में जमा करें और रसीद अवश्य लें।</span></p></div>
   <div data-render="feetable"></div>
+  <div data-render="feedisclaimer" style="margin-top:1.5rem"></div>
 </div></section>
 </main>
 <div id="site-footer"></div>
 <script src="assets/js/content.js"></script>
+<script src="assets/js/defaults.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/fees-calc.js"></script>

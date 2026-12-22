@@ -82,11 +82,26 @@
   const icon = (n, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
 
   /* ---------- header ---------- */
+  // [link, English, Hindi, (optional) drop-down items]
   const NAV = [
     ["index.html", "Home", "मुख्य पृष्ठ"],
-    ["about.html", "About Us", "हमारे बारे में"],
-    ["academics.html", "Academics", "शैक्षणिक"],
-    ["admissions.html", "Admissions", "प्रवेश"],
+    ["about.html", "About", "परिचय", [
+      ["about.html", "About Us", "हमारे बारे में"],
+      ["facilities.html", "Facilities", "सुविधाएँ"],
+      ["committees.html", "Committees", "समितियाँ"],
+      ["achievements.html", "Achievements & Alumni", "उपलब्धियाँ एवं पूर्व छात्र"],
+      ["disclosure.html", "Public Disclosure", "सार्वजनिक प्रकटीकरण"]]],
+    ["academics.html", "Academics", "शैक्षणिक", [
+      ["academics.html", "Academic Structure", "शैक्षणिक संरचना"],
+      ["calendar.html", "Academic Calendar", "शैक्षणिक कैलेंडर"],
+      ["student-corner.html", "Student Corner", "विद्यार्थी कॉर्नर"],
+      ["notices.html#exams", "Exam Date Sheet", "परीक्षा कार्यक्रम"],
+      ["rules.html", "Rules & Uniform", "नियम एवं गणवेश"],
+      ["links.html", "Important Links", "महत्वपूर्ण लिंक"]]],
+    ["admissions.html", "Admissions", "प्रवेश", [
+      ["admissions.html", "Admission Process", "प्रवेश प्रक्रिया"],
+      ["admissions.html#apply", "Apply Online", "ऑनलाइन आवेदन"],
+      ["faq.html", "FAQ", "सामान्य प्रश्न"]]],
     ["fees.html", "Fees", "शुल्क"],
     ["faculty.html", "Faculty", "शिक्षकगण"],
     ["notices.html", "Notices", "सूचनाएँ"],
@@ -94,12 +109,21 @@
     ["contact.html", "Contact", "संपर्क"]
   ];
   const current = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const page = (h) => h.split("#")[0];
 
   function renderHeader() {
     const el = document.getElementById("site-header");
     if (!el) return;
-    const links = NAV.map(([href, en, hi]) =>
-      `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${bi(en, hi)}</a>`).join("");
+    const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const links = NAV.map(([href, en, hi, sub]) => {
+      if (!sub) return `<a href="${href}"${page(href) === current ? ' aria-current="page"' : ""}>${bi(en, hi)}</a>`;
+      const on = sub.some(([h]) => page(h) === current);
+      return `<div class="nav-item has-sub">
+          <a class="nav-top" href="${href}"${on ? ' aria-current="page"' : ""}>${bi(en, hi)}</a>
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-label="${esc(en)}: more">${chev}</button>
+          <div class="sub">${sub.map(([h, e, hh]) => `<a href="${h}"${page(h) === current && h.indexOf("#") < 0 ? ' aria-current="page"' : ""}>${bi(e, hh)}</a>`).join("")}</div>
+        </div>`;
+    }).join("");
     el.innerHTML = `
       <div class="topbar"><div class="container topbar-in">
         <div class="topbar-info">
@@ -121,7 +145,8 @@
           <button class="lang-switch" type="button"></button>
           <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">${icon("menu")}</button>
         </div>
-      </div></header>`;
+      </div></header>
+      <div data-render="ticker"></div>`;
     const btn = el.querySelector(".nav-toggle");
     const nav = el.querySelector(".main-nav");
     btn.addEventListener("click", () => {
@@ -130,6 +155,29 @@
       btn.innerHTML = icon(open ? "close" : "menu");
     });
     el.querySelector(".lang-switch").addEventListener("click", () => setLang(getLang() === "hi" ? "en" : "hi"));
+    // drop-down menus: hover on computers, tap the arrow on phones
+    el.querySelectorAll(".has-sub").forEach((item) => {
+      const t = item.querySelector(".sub-toggle");
+      t.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = !item.classList.contains("open");
+        el.querySelectorAll(".has-sub.open").forEach((x) => { x.classList.remove("open"); x.querySelector(".sub-toggle").setAttribute("aria-expanded", "false"); });
+        item.classList.toggle("open", open);
+        t.setAttribute("aria-expanded", open);
+      });
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".has-sub")) el.querySelectorAll(".has-sub.open").forEach((x) => x.classList.remove("open")); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") el.querySelectorAll(".has-sub.open").forEach((x) => x.classList.remove("open")); });
+    // header gets a shadow once the page is scrolled
+    const hdr = el.querySelector(".site-header");
+    const onScroll = () => { hdr.classList.toggle("scrolled", window.scrollY > 40); toTop.classList.toggle("show", window.scrollY > 600); };
+    const toTop = document.createElement("button");
+    toTop.className = "to-top"; toTop.type = "button"; toTop.setAttribute("aria-label", "Back to top");
+    toTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.body.appendChild(toTop);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
   /* ---------- footer ---------- */
@@ -148,10 +196,13 @@
             <p>${V("classes")} · ${V("medium")} · ${V("board")}</p>
             ${soc ? `<div class="social">${soc}</div>` : ""}
           </div>
-          <div><h3>${bi("Quick Links", "त्वरित लिंक")}</h3><ul>
-            ${NAV.slice(1).map(([h, en, hi]) => `<li><a href="${h}">${bi(en, hi)}</a></li>`).join("")}
-            <li><a href="notices.html#exams">${bi("Exam Date Sheet", "परीक्षा कार्यक्रम")}</a></li>
-            <li><a href="disclosure.html">${bi("Public Disclosure", "सार्वजनिक प्रकटीकरण")}</a></li>
+          <div><h3>${bi("Quick Links", "त्वरित लिंक")}</h3><ul class="footer-links">
+            ${[["about.html", "About Us", "हमारे बारे में"], ["admissions.html", "Admissions", "प्रवेश"], ["fees.html", "Fees", "शुल्क"], ["faculty.html", "Faculty", "शिक्षकगण"],
+               ["facilities.html", "Facilities", "सुविधाएँ"], ["calendar.html", "Academic Calendar", "शैक्षणिक कैलेंडर"], ["student-corner.html", "Student Corner", "विद्यार्थी कॉर्नर"],
+               ["notices.html#exams", "Exam Date Sheet", "परीक्षा कार्यक्रम"], ["rules.html", "Rules & Uniform", "नियम एवं गणवेश"], ["faq.html", "FAQ", "सामान्य प्रश्न"],
+               ["committees.html", "Committees", "समितियाँ"], ["achievements.html", "Achievements", "उपलब्धियाँ"], ["links.html", "Important Links", "महत्वपूर्ण लिंक"],
+               ["gallery.html", "Gallery", "गैलरी"], ["contact.html", "Contact", "संपर्क"], ["disclosure.html", "Public Disclosure", "सार्वजनिक प्रकटीकरण"]]
+              .map(([h, en, hi]) => `<li><a href="${h}">${bi(en, hi)}</a></li>`).join("")}
             <span data-render="footerpages"></span></ul></div>
           <div><h3>${bi("Contact", "संपर्क")}</h3><ul class="contact-lines">
             <li>${icon("pin")}<span>${V("address")}</span></li>
@@ -311,8 +362,52 @@
     return false;
   }
 
+  /* ---------- gentle animations: blocks fade in while scrolling, numbers count up ---------- */
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let io = null;
+  const REVEAL = ".section-head, .card, .panel, .topper, .person, .album, .steps li, .qa-tile, .fac-card, .com-card, .link-card, .rule-card, .cal-month, .ach-card, .custom-section, .fee-card, .principal-card, .info-card, .stat, .corner-item";
+  function countUp(el) {
+    const m = /^(\d+)(.*)$/.exec(el.textContent.trim());
+    if (!m || calm) return;
+    const end = +m[1], rest = m[2], t0 = performance.now(), dur = 1200;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + rest; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function reveal() {
+    if (calm || !("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("js-reveal");
+    io = io || new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      if (en.target.classList.contains("stat")) en.target.querySelectorAll("strong").forEach(countUp);
+      io.unobserve(en.target);
+    }), { rootMargin: "0px 0px -40px 0px" });
+    const vh = window.innerHeight || 800;
+    document.querySelectorAll(REVEAL).forEach((el) => {
+      if (el.dataset.rv) return;
+      el.dataset.rv = "1";
+      // already on the screen (e.g. refreshed with new data): show at once, no blinking
+      if (el.getBoundingClientRect().top < vh) { if (el.classList.contains("stat") && !animatedOnce) el.querySelectorAll("strong").forEach(countUp); return; }
+      el.classList.add("rv");
+      const sib = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      el.style.transitionDelay = Math.min(sib % 4, 3) * 70 + "ms";
+      io.observe(el);
+    });
+    animatedOnce = true;
+    setTimeout(showVisible, 1500);
+  }
+  let animatedOnce = false;
+  // safety net: anything on the screen is always shown, even if the browser's observer is late
+  function showVisible() {
+    const vh = window.innerHeight || 800;
+    document.querySelectorAll(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < vh) { el.classList.add("in"); if (io) io.unobserve(el); } });
+  }
+  let svTick = false;
+  window.addEventListener("scroll", () => { if (svTick) return; svTick = true; setTimeout(() => { svTick = false; showVisible(); }, 250); }, { passive: true });
+  document.addEventListener("live-data", reveal);
+
   /* ---------- shared with live.js (admin-panel data) ---------- */
-  window.AHS = { S, R, bi, L, V, esc, fmtDate, parseDate, icon, linkAttrs, isExternal, initials, renderAll, fillValues, MONTHS, MONTHS_HI, getLang };
+  window.AHS = { S, R, bi, L, V, esc, fmtDate, parseDate, icon, linkAttrs, isExternal, initials, renderAll, fillValues, MONTHS, MONTHS_HI, MONTHS_HI_SHORT, getLang, reveal };
 
   /* ---------- start ---------- */
   renderHeader();
@@ -323,6 +418,7 @@
   const q = /[?&]lang=(en|hi)/.exec(location.search);
   try { stored = q ? q[1] : localStorage.getItem(LANG_KEY); } catch (e) { stored = q ? q[1] : null; }
   setLang(stored === "en" || stored === "hi" ? stored : (S.defaultLang === "en" ? "en" : "hi"));
+  reveal();
   Promise.all([loadSheet(S.noticesSheetCsv, "notices"), loadSheet(S.eventsSheetCsv, "events")])
-    .then((r) => { if (r.some(Boolean)) renderAll(); });
+    .then((r) => { if (r.some(Boolean)) { renderAll(); reveal(); } });
 })();

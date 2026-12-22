@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --navy:#0f2c52; --navy2:#173d6e; --gold:#c99a2e; --gold-soft:#f6edd6; --green:#1e7a4c; --red:#b42318; --ink:#1c2433; --muted:#5a6476; --line:#e2e6ee; --bg:#f4f6fa; }
+  :root { --navy:#123a6b; --navy2:#1f5fa8; --gold:#8ccbff; --gold-soft:#e7f2fd; --green:#1e7a4c; --red:#b42318; --ink:#1c2433; --muted:#5a6476; --line:#e2e6ee; --bg:#f4f6fa; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif; color: var(--ink); background: var(--bg); font-size: 15px; }
   button, input, select, textarea { font: inherit; }
@@ -23,6 +23,8 @@
   #side button:hover { background: rgba(255,255,255,.08); }
   #side button.on { background: var(--gold); color: var(--navy); }
   #side button.on small { color: var(--navy); }
+  #side .grp { color: #8fb3dc; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 14px 10px 4px; }
+  .warn { background: #fff4d6; border-left: 4px solid #e3a008; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 14px; }
   main { padding: 20px 28px 60px; min-width: 0; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
   .top h1 { margin: 0; font-size: 1.45rem; color: var(--navy); }
@@ -106,6 +108,7 @@
     #side .brand { display: none; }
     #side button { flex: none; width: auto; white-space: nowrap; }
     #side button small { display: none; }
+    #side .grp { display: none; }
     main { padding: 14px; }
     .form { grid-template-columns: 1fr; }
   }
@@ -159,12 +162,25 @@ function studentName(id) { var s = L('Students').filter(function (x) { return x.
 /* ---------------- tabs ---------------- */
 var TABS = [
   ['dashboard', '🏠', 'Dashboard', 'मुख्य पृष्ठ'],
+  ['#', '', 'News & notices', 'सूचनाएँ'],
   ['Notices', '📢', 'Notice Board', 'सूचना पट्ट'],
-  ['Exams', '📝', 'Exam Date Sheet', 'परीक्षा कार्यक्रम'],
+  ['Ticker', '📰', 'Scrolling News Bar', 'समाचार पट्टी'],
   ['Events', '📅', 'Events', 'कार्यक्रम'],
   ['Downloads', '📄', 'PDF / Excel Files', 'डाउनलोड फ़ाइलें'],
   ['gallery', '🖼️', 'Photo Gallery', 'फोटो गैलरी'],
+  ['#', '', 'Academics', 'शैक्षणिक'],
+  ['Calendar', '🗓️', 'Academic Calendar', 'शैक्षणिक कैलेंडर'],
+  ['Exams', '📝', 'Exam Date Sheet', 'परीक्षा कार्यक्रम'],
+  ['Corner', '📚', 'Student Corner', 'विद्यार्थी कॉर्नर'],
+  ['Rules', '📏', 'Rules & Uniform', 'नियम एवं गणवेश'],
+  ['Links', '🔗', 'Important Links', 'महत्वपूर्ण लिंक'],
+  ['#', '', 'School pages', 'विद्यालय पेज'],
+  ['Facilities', '🏫', 'Facilities', 'सुविधाएँ'],
+  ['Committees', '👥', 'Committees', 'समितियाँ'],
+  ['Achievements', '🏆', 'Achievements & Alumni', 'उपलब्धियाँ'],
+  ['FAQ', '💬', 'FAQ', 'सामान्य प्रश्न'],
   ['Sections', '🧩', 'Website Sections', 'वेबसाइट अनुभाग'],
+  ['#', '', 'Office', 'कार्यालय'],
   ['admissions', '📥', 'Admission Requests', 'प्रवेश आवेदन'],
   ['students', '🎓', 'Students', 'विद्यार्थी'],
   ['payments', '💰', 'Fee Payments', 'शुल्क जमा'],
@@ -174,7 +190,10 @@ var TABS = [
 ];
 function renderSide() {
   $('#side').innerHTML = '<div class="brand"><div style="font-size:28px">🏫</div><div><b>Adarsh High School</b><small>Admin Panel</small></div></div>' +
-    TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (CUR === t[0] ? 'on' : '') + '"><span class="ic">' + t[1] + '</span><span>' + t[2] + '<small>' + t[3] + '</small></span></button>'; }).join('');
+    TABS.map(function (t) {
+      if (t[0] === '#') return '<div class="grp">' + t[2] + ' · ' + t[3] + '</div>';
+      return '<button data-tab="' + t[0] + '" class="' + (CUR === t[0] ? 'on' : '') + '"><span class="ic">' + t[1] + '</span><span>' + t[2] + '<small>' + t[3] + '</small></span></button>';
+    }).join('');
   $$('#side button').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
 }
 function go(tab) {
@@ -182,6 +201,7 @@ function go(tab) {
   var t = TABS.filter(function (x) { return x[0] === tab; })[0];
   $('#title').innerHTML = t[1] + ' ' + t[2] + ' <span class="hi">/ ' + t[3] + '</span>';
   var v = $('#view'); v.innerHTML = '';
+  if (D.missing && D.missing.indexOf(tab) >= 0) { v.innerHTML = '<div class="warn">This part is new. Please open <b>Extensions → Apps Script</b>, choose <b>setup</b> and click <b>Run</b> once. Then reload this page. / यह नया भाग है। Apps Script में <b>setup</b> एक बार चलाएँ, फिर पेज दोबारा खोलें।</div>'; return; }
   try {
     if (CFG[tab]) renderList(tab);
     else ({ dashboard: viewDashboard, gallery: viewGallery, admissions: viewAdmissions, students: viewStudents, payments: viewPayments, fees: viewFees, settings: viewSettings, help: viewHelp })[tab]();
@@ -190,6 +210,9 @@ function go(tab) {
 
 /* ---------------- generic lists (notices, exams, events, downloads, sections) ---------------- */
 var TAGS = ['Notice|सूचना', 'Exam|परीक्षा', 'Holiday|अवकाश', 'Result|परिणाम', 'Admission|प्रवेश', 'PTM|अभिभावक बैठक', 'Event|कार्यक्रम', 'Fee|शुल्क', 'Important|महत्वपूर्ण'];
+var CAL_T = { holiday: 'Holiday / अवकाश', vacation: 'Vacation (many days) / दीर्घावकाश', exam: 'Exam / परीक्षा', ptm: 'Parent–Teacher Meeting / अभिभावक बैठक', event: 'Event / कार्यक्रम', activity: 'Activity / गतिविधि', other: 'Other / अन्य' };
+var CORNER_T = { homework: 'Homework / गृहकार्य', timetable: 'Timetable / समय-सारिणी', syllabus: 'Syllabus / पाठ्यक्रम', books: 'Book list / पुस्तक सूची', material: 'Study material / अध्ययन सामग्री', other: 'Other / अन्य' };
+var RULE_T = { timings: 'School timings / विद्यालय का समय', uniform: 'Uniform / गणवेश', attendance: 'Attendance / उपस्थिति', conduct: 'Code of conduct / आचार संहिता', parents: 'For parents / अभिभावकों हेतु', hostel: 'Hostel / छात्रावास', transport: 'Transport / वाहन', other: 'Other / अन्य' };
 var SITE_OPTS = ['school|School website / विद्यालय', 'trust|Trust website / ट्रस्ट', 'both|Both / दोनों'];
 var CFG = {
   Notices: {
@@ -262,6 +285,126 @@ var CFG = {
       { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
       { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
     ]
+  },
+  Ticker: {
+    help: 'Short messages that scroll in the <b>"Latest"</b> bar at the top of every page of the website. If you add none, the latest notices scroll there. Use <b>Show until</b> to hide a message automatically after a date. Turn the whole bar on or off in Settings. / वेबसाइट के हर पेज पर ऊपर चलने वाली समाचार पट्टी के संदेश। कोई संदेश न होने पर नवीनतम सूचनाएँ दिखती हैं।',
+    cols: [['text', 'Message'], ['link', 'Link', function (v) { return v ? '<a href="' + esc(v) + '" target="_blank">Open</a>' : ''; }], ['until', 'Show until', dmy], ['order', 'Order'], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'text', l: 'Message (English), e.g. Admissions open for session 2027–28', req: 1, full: 1 },
+      { k: 'text_hi', l: 'संदेश (हिंदी)', full: 1 },
+      { k: 'link', t: 'url', l: 'Link (optional): a page like admissions.html#apply, or a Google Drive link / लिंक (वैकल्पिक)', full: 1 },
+      { k: 'until', t: 'date', l: 'Show until (optional) / कब तक दिखाएँ', note: 'Leave empty to show always. / खाली छोड़ें तो हमेशा दिखेगा।' },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Calendar: {
+    help: 'Add holidays, vacations, exams, parent–teacher meetings (PTM) and events for the session. They appear on the <b>Academic Calendar</b> page and in "Coming up" on the home page. For a vacation, also fill <b>To date</b>. Events from the Events tab and exams from the Exam Date Sheet are added to the calendar automatically. Tip: use "Save & add next". / सत्र के अवकाश, परीक्षाएँ, अभिभावक बैठक एवं कार्यक्रम जोड़ें।',
+    cols: [['date', 'Date', function (v, r) { return dmy(v) + (r.endDate ? ' – ' + dmy(r.endDate) : ''); }], ['type', 'Type', function (v) { return esc((CAL_T[v] || v || '').split(' / ')[0]); }], ['title', 'Title'], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return String(a.date).localeCompare(String(b.date)); },
+    keep: ['type', 'visible'],
+    fields: [
+      { k: 'date', t: 'date', l: 'Date / तारीख', req: 1 },
+      { k: 'endDate', t: 'date', l: 'To date (only if more than one day) / अंतिम तारीख (एक से अधिक दिन होने पर)' },
+      { k: 'type', t: 'select', opts: Object.keys({ holiday: 1, vacation: 1, exam: 1, ptm: 1, event: 1, activity: 1, other: 1 }).map(function (k) { return k + '|' + CAL_T[k]; }), l: 'Type / प्रकार', req: 1, def: 'holiday' },
+      { k: 'title', l: 'Title (English), e.g. Holi holiday', req: 1 }, { k: 'title_hi', l: 'शीर्षक (हिंदी), जैसे होली अवकाश' },
+      { k: 'details', l: 'Details (English, optional)' }, { k: 'details_hi', l: 'विवरण (हिंदी, वैकल्पिक)' },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Corner: {
+    help: 'Post <b>homework, timetable, syllabus, book list or study material</b> for a class. Students choose their class on the <b>Student Corner</b> page. Attach a PDF / photo or paste a link (Google Drive, YouTube). Choose "All classes" for something for everyone. Tip: "Save & add next". / किसी कक्षा के लिए गृहकार्य, समय-सारिणी, पाठ्यक्रम, पुस्तक सूची या अध्ययन सामग्री डालें।',
+    cols: [['date', 'Posted', dmy], ['class', 'Class'], ['type', 'Type', function (v) { return esc((CORNER_T[v] || v || '').split(' / ')[0]); }], ['subject', 'Subject'], ['title', 'Title'], ['dueDate', 'Submit by', dmy], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return String(b.date).localeCompare(String(a.date)); },
+    keep: ['class', 'type', 'date', 'visible'],
+    fields: [
+      { k: 'class', t: 'select', opts: ['All|All classes / सभी कक्षाएँ'].concat(CLASSES.map(function (c) { return c + '|Class ' + c + ' / कक्षा ' + c; })), l: 'Class / कक्षा', req: 1 },
+      { k: 'type', t: 'select', opts: Object.keys(CORNER_T).map(function (k) { return k + '|' + CORNER_T[k]; }), l: 'Type / प्रकार', req: 1, def: 'homework' },
+      { k: 'subject', l: 'Subject (English), e.g. Mathematics' }, { k: 'subject_hi', l: 'विषय (हिंदी), जैसे गणित' },
+      { k: 'title', l: 'Title (English), e.g. Exercise 2.3, questions 1–10', req: 1, full: 1 }, { k: 'title_hi', l: 'शीर्षक (हिंदी)', full: 1 },
+      { k: 'details', t: 'textarea', l: 'Details (English, optional)' }, { k: 'details_hi', t: 'textarea', l: 'विवरण (हिंदी, वैकल्पिक)' },
+      { k: 'file', t: 'file', kind: 'corner', l: 'Attach file (PDF / photo) or paste a link, optional / फ़ाइल या लिंक (वैकल्पिक)', full: 1 },
+      { k: 'date', t: 'date', l: 'Date posted / तारीख', def: function () { return D.today; } },
+      { k: 'dueDate', t: 'date', l: 'Submit by (homework only) / जमा करने की तिथि (केवल गृहकार्य)' },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Rules: {
+    help: 'School timings, uniform, attendance, code of conduct, guide for parents, hostel and transport rules. Write each rule on a new line starting with <b>"- "</b> to make a bullet list. / विद्यालय के नियम। हर नियम नई पंक्ति में "- " से शुरू करें।',
+    cols: [['category', 'Category', function (v) { return esc((RULE_T[v] || v || '').split(' / ')[0]); }], ['title', 'Title'], ['order', 'Order'], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'category', t: 'select', opts: Object.keys(RULE_T).map(function (k) { return k + '|' + RULE_T[k]; }), l: 'Category / श्रेणी', req: 1, def: 'conduct' },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'title', l: 'Title (English), e.g. Uniform – Boys', req: 1 }, { k: 'title_hi', l: 'शीर्षक (हिंदी)' },
+      { k: 'body', t: 'textarea', l: 'Rules (English): one per line, starting with "- "', full: 1 }, { k: 'body_hi', t: 'textarea', l: 'नियम (हिंदी): हर नियम "- " से नई पंक्ति में', full: 1 },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Links: {
+    help: 'Useful official websites for students and parents (UP Board, results, scholarships, free e-books). They appear on the <b>Important Links</b> page. / विद्यार्थियों एवं अभिभावकों के लिए उपयोगी आधिकारिक वेबसाइटें।',
+    cols: [['category', 'Category'], ['title', 'Title'], ['url', 'Link', function (v) { return v ? '<a href="' + esc(v) + '" target="_blank">Open</a>' : ''; }], ['order', 'Order'], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return String(a.category).localeCompare(String(b.category)) || (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'title', l: 'Name (English)', req: 1 }, { k: 'title_hi', l: 'नाम (हिंदी)' },
+      { k: 'url', t: 'url', l: 'Website address, e.g. https://upmsp.edu.in/', req: 1, full: 1 },
+      { k: 'category', t: 'select', opts: ['Board & Results|Board & Results / बोर्ड एवं परिणाम', 'Scholarships|Scholarships / छात्रवृत्ति', 'Free e-books & learning|Free e-books & learning / ई-पुस्तकें', 'Student services|Student services / विद्यार्थी सेवाएँ', 'Other|Other / अन्य'], l: 'Group / समूह', req: 1, def: 'Other' },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'details', l: 'Short description (English)', full: 1 }, { k: 'details_hi', l: 'संक्षिप्त विवरण (हिंदी)', full: 1 },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Facilities: {
+    help: 'Library, labs, playground, hostel, transport, water, safety… Each one appears as a card on the <b>Facilities</b> page. Add a real photo of the facility to make it attractive. / सुविधाएँ: प्रत्येक सुविधा सुविधाएँ पेज पर कार्ड के रूप में दिखती है। वास्तविक फोटो जोड़ें।',
+    cols: [['order', 'Order'], ['title', 'Facility'], ['imageId', 'Photo', function (v) { return v ? '<span class="chip ok">Photo</span>' : '<span class="muted">–</span>'; }], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'title', l: 'Name (English), e.g. Library', req: 1 }, { k: 'title_hi', l: 'नाम (हिंदी), जैसे पुस्तकालय' },
+      { k: 'body', t: 'textarea', l: 'Description (English)', full: 1 }, { k: 'body_hi', t: 'textarea', l: 'विवरण (हिंदी)', full: 1 },
+      { k: 'image', t: 'image', kind: 'facility', l: 'Photo (optional) / फोटो (वैकल्पिक)', full: 1 },
+      { k: 'icon', t: 'select', opts: ['book|📚 Book', 'flask|⚗️ Lab', 'monitor|💻 Computer', 'trophy|🏆 Sports', 'bed|🛏 Hostel', 'bus|🚌 Transport', 'drop|💧 Water', 'camera|📷 CCTV', 'plus|➕ Health', 'shield|🛡 Safety', 'users|👥 People', 'music|🎵 Music', 'leaf|🌿 Garden', 'star|⭐ Other'], l: 'Icon (shown when there is no photo) / चिह्न', def: 'star' },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Committees: {
+    help: 'School Management Committee, anti-bullying, child protection, grievance committee, PTA… Write the members <b>one per line</b> as <b>Name – Role</b>, e.g. "Ram Prasad – Chairperson". / समितियाँ: सदस्य हर पंक्ति में "नाम – पद" लिखें।',
+    cols: [['order', 'Order'], ['title', 'Committee'], ['members', 'Members', function (v) { return String(v || '').split('\n').filter(String).length; }], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'title', l: 'Committee name (English)', req: 1 }, { k: 'title_hi', l: 'समिति का नाम (हिंदी)' },
+      { k: 'about', t: 'textarea', l: 'What the committee does (English)' }, { k: 'about_hi', t: 'textarea', l: 'समिति का कार्य (हिंदी)' },
+      { k: 'members', t: 'textarea', l: 'Members (English): one per line, Name – Role' }, { k: 'members_hi', t: 'textarea', l: 'सदस्य (हिंदी): हर पंक्ति में नाम – पद' },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  Achievements: {
+    help: 'Prizes, competitions, sports, results and stories of former students (alumni). They appear on the <b>Achievements & Alumni</b> page. A photo makes it attractive. / उपलब्धियाँ एवं पूर्व छात्रों की कहानियाँ।',
+    cols: [['year', 'Year'], ['type', 'Type', function (v) { return v === 'alumni' ? 'Alumni' : 'Achievement'; }], ['title', 'Title'], ['imageId', 'Photo', function (v) { return v ? '<span class="chip ok">Photo</span>' : ''; }], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return String(b.year).localeCompare(String(a.year)) || (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'type', t: 'select', opts: ['achievement|Achievement / उपलब्धि', 'alumni|Former student (alumni) / पूर्व छात्र'], l: 'Type / प्रकार', req: 1, def: 'achievement' },
+      { k: 'year', l: 'Year, e.g. 2027 / वर्ष' },
+      { k: 'title', l: 'Title (English), e.g. District kabaddi winners', req: 1, full: 1 }, { k: 'title_hi', l: 'शीर्षक (हिंदी)', full: 1 },
+      { k: 'body', t: 'textarea', l: 'Details (English)' }, { k: 'body_hi', t: 'textarea', l: 'विवरण (हिंदी)' },
+      { k: 'image', t: 'image', kind: 'achievement', l: 'Photo (optional) / फोटो (वैकल्पिक)', full: 1 },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
+  },
+  FAQ: {
+    help: 'Questions parents often ask. They appear on the <b>FAQ</b> page; questions in the Admission and Hostel & Transport groups also appear on the Admissions page. / अभिभावकों के सामान्य प्रश्न एवं उत्तर।',
+    cols: [['category', 'Group'], ['question', 'Question'], ['order', 'Order'], ['visible', 'Visible', chipYN]],
+    sort: function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); },
+    fields: [
+      { k: 'category', t: 'select', opts: ['Admission|Admission / प्रवेश', 'Fees|Fees / शुल्क', 'Hostel & Transport|Hostel & Transport / छात्रावास एवं वाहन', 'Exams|Exams / परीक्षा', 'General|General / सामान्य', 'Other|Other / अन्य'], l: 'Group / समूह', req: 1, def: 'General' },
+      { k: 'order', t: 'number', l: 'Order (1 = first)', def: '1' },
+      { k: 'question', l: 'Question (English)', req: 1, full: 1 }, { k: 'question_hi', l: 'प्रश्न (हिंदी)', full: 1 },
+      { k: 'answer', t: 'textarea', l: 'Answer (English)', full: 1 }, { k: 'answer_hi', t: 'textarea', l: 'उत्तर (हिंदी)', full: 1 },
+      { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }
+    ]
   }
 };
 function pad(c) { return ('00' + c).slice(-2); }
@@ -314,7 +457,8 @@ function fieldHtml(f, val) {
   } else if (f.t === 'file' || f.t === 'image') {
     inner = '<input type="file" id="' + id + '" ' + (f.t === 'image' ? 'accept="image/*"' : 'accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,image/*"') + '>' +
       '<div class="progress" id="' + id + '_p" style="display:none"><i></i></div><div class="muted" id="' + id + '_s" style="font-size:.85rem;margin-top:4px">' + (v ? 'Current: <a href="' + esc(v) + '" target="_blank">open file</a>' : '') + '</div>' +
-      (f.t === 'file' ? '<input type="url" id="' + id + '_link" placeholder="…or paste a link (Google Drive, YouTube, website) / या लिंक डालें" value="' + esc(v) + '" style="margin-top:6px">' : '');
+      (f.t === 'file' ? '<input type="url" id="' + id + '_link" placeholder="…or paste a link (Google Drive, YouTube, website) / या लिंक डालें" value="' + esc(v) + '" style="margin-top:6px">' : '') +
+      (f.t === 'image' && v ? '<label style="font-weight:400;margin-top:6px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="' + id + '_rm"> Remove this photo / यह फोटो हटाएँ</label>' : '');
   } else {
     var type = { date: 'date', month: 'month', number: 'number', url: 'url', email: 'email' }[f.t] || 'text';
     inner = '<input type="' + type + '" id="' + id + '" value="' + esc(v) + '"' + (f.ro ? ' readonly' : '') + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + '>';
@@ -360,7 +504,7 @@ function readForm(fields, base) {
       else { o.link = link; o.fileId = ''; }                                         // pasted link (or cleared)
       if (f.req && !o.link && !o.fileId) { toast('Please upload a file or paste a link. / फ़ाइल अपलोड करें।', true); return null; }
     }
-    else if (f.t === 'image') { if (el.dataset.fileId) o.imageId = el.dataset.fileId; }
+    else if (f.t === 'image') { if (el.dataset.fileId) o.imageId = el.dataset.fileId; else if ($('#f_' + f.k + '_rm') && $('#f_' + f.k + '_rm').checked) o.imageId = ''; }
     else o[f.k] = el.value.trim();
     if (f.req && f.t !== 'file' && f.t !== 'yn' && !o[f.k]) { toast('Please fill: ' + f.l, true); el.focus(); return null; }
   }
@@ -427,13 +571,17 @@ function thumb(id, w) { return id ? 'https://drive.google.com/thumbnail?id=' + i
 /* ---------------- dashboard ---------------- */
 function viewDashboard() {
   var v = $('#view');
-  v.innerHTML = '<div class="grid" id="stats"><div class="stat"><b>…</b><span>Loading</span></div></div>' +
+  v.innerHTML = (D.missing && D.missing.length ? '<div class="warn"><b>One more step:</b> new parts were added to the Admin Panel (' + esc(D.missing.join(', ')) + '). Open <b>Extensions → Apps Script</b>, choose <b>setup</b> and click <b>Run</b> once, then reload this page. / Apps Script में <b>setup</b> एक बार चलाएँ।</div>' : '') +
+    '<div class="grid" id="stats"><div class="stat"><b>…</b><span>Loading</span></div></div>' +
     '<div class="card" style="margin-top:16px"><h2>Quick actions / त्वरित कार्य</h2><div class="bar">' +
     '<button class="btn gold" onclick="go(\'Notices\');openForm(\'Notices\',null)">📢 New notice</button>' +
     '<button class="btn" onclick="go(\'payments\');newPayment()">💰 Record fee payment</button>' +
     '<button class="btn" onclick="go(\'students\');openStudent(null)">🎓 Add student</button>' +
     '<button class="btn" onclick="go(\'gallery\')">🖼️ Upload photos</button>' +
-    '<button class="btn" onclick="go(\'Exams\');openForm(\'Exams\',null)">📝 Exam date sheet</button></div></div>' +
+    '<button class="btn" onclick="go(\'Exams\');openForm(\'Exams\',null)">📝 Exam date sheet</button>' +
+    '<button class="btn" onclick="go(\'Corner\');openForm(\'Corner\',null)">📚 Post homework</button>' +
+    '<button class="btn" onclick="go(\'Calendar\');openForm(\'Calendar\',null)">🗓️ Add holiday / event</button>' +
+    '<button class="btn" onclick="go(\'Ticker\');openForm(\'Ticker\',null)">📰 News bar message</button></div></div>' +
     '<div class="card"><h2>Useful links / उपयोगी लिंक</h2><div class="bar">' +
     (D.settings.websiteUrl ? '<a class="btn" target="_blank" href="' + esc(D.settings.websiteUrl) + '">🌐 Open website</a>' : '') +
     (D.settings.admissionFormUrl ? '<a class="btn" target="_blank" href="' + esc(D.settings.admissionFormUrl) + '">📝 Admission form</a>' : '') +
@@ -557,8 +705,8 @@ function studentFields() {
     { k: 'father', l: "Father's name / पिता का नाम", req: 1 }, { k: 'mother', l: "Mother's name / माता का नाम" },
     { k: 'mobile', l: 'Mobile / मोबाइल', req: 1 }, { k: 'email', t: 'email', l: 'Email (optional) / ईमेल' },
     { k: 'address', l: 'Address / पता', full: 1 },
-    { k: 'hostel', t: 'yn', l: "Boys' hostel / बालक छात्रावास", def: 'No' },
-    { k: 'route', t: 'select', opts: routeOpts(), l: 'Transport route / वाहन मार्ग (– = no transport)' },
+    { k: 'hostel', t: 'yn', l: "Boys' hostel / बालक छात्रावास", def: 'No', note: 'Boys only. A hostel student has no transport. / केवल बालक; छात्रावास वाले को वाहन नहीं।' },
+    { k: 'route', t: 'select', opts: routeOpts(), l: 'Transport route / वाहन मार्ग (– = no transport)', note: 'Only for students who do not live in the hostel. / केवल छात्रावास में न रहने वालों के लिए।' },
     { k: 'newAdmission', t: 'yn', l: 'New admission this session? (admission fee applies) / नया प्रवेश?', def: 'Yes' },
     { k: 'session', l: 'Session / सत्र', def: function () { return D.settings.session; } },
     { k: 'feeFrom', t: 'month', l: 'Fees from month / शुल्क किस माह से', def: function () { return D.settings.sessionStart; } },
@@ -601,6 +749,7 @@ function openStudent(row, prefill) {
     var o = readForm(fields, row ? cleanRow(row) : (prefill ? { formRow: prefill.formRow || '' } : {})); if (!o) return;
     if (o.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) { toast('Please check the email address. / ईमेल जाँचें।', true); return; }
     if (o.gender === 'Girl' && yes(o.hostel)) { toast('Hostel is for boys only. / छात्रावास केवल बालकों के लिए है।', true); return; }
+    if (yes(o.hostel) && o.route) { toast('Choose either hostel or a transport route, not both. / छात्रावास या वाहन में से कोई एक चुनें।', true); return; }
     busy($('#m_save'), true, 'Saving…');
     run('apiSave', 'Students', o).then(function (s) {
       var list = L('Students'), i = list.map(function (r) { return r.id; }).indexOf(s.id);
@@ -714,6 +863,8 @@ function viewFees() {
     fieldHtml({ k: 'hostelMonthly', t: 'number', l: 'Hostel fee per month (₹) / प्रति माह' }, s.hostelMonthly) + fieldHtml({ k: 'hostelOneTime', t: 'number', l: 'Hostel admission, one-time (₹) / एकमुश्त' }, s.hostelOneTime) +
     fieldHtml({ k: 'hostelNote', l: 'Note (English)', full: 1 }, s.hostelNote) + fieldHtml({ k: 'hostelNote_hi', l: 'टिप्पणी (हिंदी)', full: 1 }, s.hostelNote_hi) + '</div></div>' +
     '<div class="card"><h2>📝 Note shown with fees / शुल्क के साथ टिप्पणी</h2><div class="form">' + fieldHtml({ k: 'feeNote', l: 'English', full: 1 }, s.feeNote) + fieldHtml({ k: 'feeNote_hi', l: 'हिंदी', full: 1 }, s.feeNote_hi) + '</div></div>' +
+    '<div class="card"><h2>⚠️ Disclaimer on the Fees page / शुल्क पेज पर अस्वीकरण</h2><p class="muted" style="margin-top:0">Shown in a yellow box on the Fees page and under the fee calculator, e.g. that the fees are tentative. / शुल्क पेज पर पीले बॉक्स में दिखता है।</p><div class="form">' +
+    fieldHtml({ k: 'feeDisclaimer', t: 'textarea', l: 'English', full: 1 }, s.feeDisclaimer) + fieldHtml({ k: 'feeDisclaimer_hi', t: 'textarea', l: 'हिंदी', full: 1 }, s.feeDisclaimer_hi) + '</div></div>' +
     '<div class="bar"><button class="btn primary" id="saveFees">💾 Save fee settings / सहेजें</button></div>' +
     '<div class="card"><h2>🚌 Transport routes / वाहन मार्ग</h2><div class="bar"><button class="btn gold" id="addR">＋ Add route</button></div><div class="tw"><table><thead><tr><th>Route / villages</th><th>हिंदी</th><th class="right">Per month</th><th>Visible</th><th></th></tr></thead><tbody>' +
     L('Transport').map(function (r) { return '<tr><td>' + esc(r.route) + '</td><td>' + esc(r.route_hi) + '</td><td class="right">' + money(r.monthly) + '</td><td>' + chipYN(r.visible) + '</td><td class="right"><button class="btn sm" data-er="' + esc(r.id) + '">✏️</button> <button class="btn sm danger" data-dr="' + esc(r.id) + '">🗑</button></td></tr>'; }).join('') +
@@ -721,7 +872,7 @@ function viewFees() {
   $('#saveFees').onclick = function () {
     var btn = this; busy(btn, true, 'Saving…');
     var grid = rows.map(function (r) { var o = { 'class': r['class'] }; heads.forEach(function (h) { o[h[0]] = $('[data-c="' + r['class'] + '"][data-h="' + h[0] + '"]').value || '0'; }); return o; });
-    var set = {}; ['session', 'sessionStart', 'sessionEnd', 'hostelMonthly', 'hostelOneTime', 'hostelNote', 'hostelNote_hi', 'feeNote', 'feeNote_hi'].forEach(function (k) { set[k] = $('#f_' + k).value; });
+    var set = {}; ['session', 'sessionStart', 'sessionEnd', 'hostelMonthly', 'hostelOneTime', 'hostelNote', 'hostelNote_hi', 'feeNote', 'feeNote_hi', 'feeDisclaimer', 'feeDisclaimer_hi'].forEach(function (k) { set[k] = $('#f_' + k).value; });
     Promise.all([run('apiSaveGrid', 'FeeStructure', grid), run('apiSaveSettings', set)]).then(function (r) { D.lists.FeeStructure = r[0]; D.settings = r[1]; busy(btn, false); toast('Fee settings saved ✓ / सहेजा गया'); }).catch(function (e) { busy(btn, false); fail(e); });
   };
   var RF = [{ k: 'route', l: 'Route / villages (English)', req: 1 }, { k: 'route_hi', l: 'मार्ग / गाँव (हिंदी)' }, { k: 'monthly', t: 'number', l: 'Fee per month (₹)', req: 1 }, { k: 'visible', t: 'yn', l: 'Show on website', def: 'Yes' }];
@@ -745,6 +896,8 @@ function viewSettings() {
     fieldHtml({ k: 'admissionsOpen', t: 'yn', l: 'Admissions open? (shows banner on website) / प्रवेश खुले हैं?' }, s.admissionsOpen) + '<div></div>' +
     fieldHtml({ k: 'admissionsText', l: 'Banner text (English)' }, s.admissionsText) + fieldHtml({ k: 'admissionsText_hi', l: 'बैनर (हिंदी)' }, s.admissionsText_hi) +
     fieldHtml({ k: 'admissionFormUrl', t: 'url', l: 'Admission Google Form link (filled automatically)', full: 1 }, s.admissionFormUrl) + '</div></div>' +
+    '<div class="card"><h2>📰 Website / वेबसाइट</h2><div class="form">' +
+    fieldHtml({ k: 'tickerOn', t: 'yn', l: 'Show the scrolling news bar at the top of every page? / समाचार पट्टी दिखाएँ?', note: 'Messages: Scrolling News Bar tab. / संदेश: "Scrolling News Bar" टैब में।' }, s.tickerOn === undefined || s.tickerOn === '' ? 'Yes' : s.tickerOn) + '</div></div>' +
     '<div class="card"><h2>🧾 Receipt details / रसीद विवरण</h2><div class="form">' +
     fieldHtml({ k: 'schoolName', l: 'School name' }, s.schoolName) + fieldHtml({ k: 'schoolName_hi', l: 'विद्यालय का नाम' }, s.schoolName_hi) +
     fieldHtml({ k: 'schoolAddress', l: 'Address', full: 1 }, s.schoolAddress) + fieldHtml({ k: 'schoolPhone', l: 'Phone' }, s.schoolPhone) +
@@ -758,6 +911,7 @@ function viewSettings() {
     var btn = this, o = {};
     ['admissionsText', 'admissionsText_hi', 'admissionFormUrl', 'schoolName', 'schoolName_hi', 'schoolAddress', 'schoolPhone', 'websiteUrl'].forEach(function (k) { o[k] = $('#f_' + k).value; });
     o.admissionsOpen = $('#f_admissionsOpen').dataset.v;
+    o.tickerOn = $('#f_tickerOn').dataset.v;
     busy(btn, true, 'Saving…');
     run('apiSaveSettings', o).then(function (r) { D.settings = r; busy(btn, false); toast('Settings saved ✓'); }).catch(function (e) { busy(btn, false); fail(e); });
   };
@@ -777,6 +931,10 @@ function viewHelp() {
     '<li><b>Fee payment:</b> Fee Payments → Record payment → choose student → amount → Save & print receipt. <span class="hi">भुगतान दर्ज कर रसीद प्रिंट करें।</span></li>' +
     '<li><b>Fees for the year:</b> Fee Settings → fill the class-wise table, hostel and transport → Save. <span class="hi">वर्ष का शुल्क भरें।</span></li>' +
     '<li><b>Students check fees online</b> on the website → Fees → "Check my fee" with Student ID + date of birth. <span class="hi">विद्यार्थी वेबसाइट पर आईडी + जन्मतिथि से शुल्क देख सकते हैं।</span></li>' +
+    '<li><b>Holidays & events:</b> Academic Calendar → Add new → date (and "To date" for a vacation) → type → Save. <span class="hi">अवकाश / कार्यक्रम जोड़ें।</span></li>' +
+    '<li><b>Homework:</b> Student Corner → Add new → class → Homework → title → "Submit by" date → Save. Students see it on the Student Corner page. <span class="hi">गृहकार्य डालें।</span></li>' +
+    '<li><b>News bar:</b> Scrolling News Bar → Add new → message → "Show until" date. Turn it on/off in Settings. <span class="hi">समाचार पट्टी का संदेश।</span></li>' +
+    '<li><b>Facilities, Committees, Achievements, FAQ, Rules, Important Links:</b> open the tab → ✏️ Edit any card, or Add new. Add photos to Facilities and Achievements. <span class="hi">अन्य पेजों की सामग्री बदलें।</span></li>' +
     '</ol><p class="muted">Website updates appear within about 5 minutes. Never share the Admin Panel link publicly. / एडमिन पैनल का लिंक सार्वजनिक न करें।</p></div>';
 }
 

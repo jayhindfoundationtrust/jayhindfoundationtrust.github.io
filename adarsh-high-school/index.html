@@ -17,8 +17,6 @@
 <!-- Every text is written twice: lang="en" (English) and lang="hi" (Hindi). Edit both. -->
 <div id="site-header"></div>
 <main id="main">
-<div data-render="ticker"></div>
-
 <!-- HERO: to add a background photo, save it as assets/images/hero.jpg -->
 <section class="hero">
   <div class="hero-media"><img src="assets/images/hero.jpg" alt="" onerror="this.remove()"></div>
@@ -35,6 +33,24 @@
 </section>
 
 <section class="quick"><div class="container"><div class="quick-grid" data-render="quickinfo"></div></div></section>
+
+<!-- QUICK ACCESS FOR STUDENTS & PARENTS -->
+<section class="section quick-access"><div class="container">
+  <div class="section-head">
+    <p class="eyebrow"><span lang="en">For Students &amp; Parents</span><span lang="hi">विद्यार्थियों एवं अभिभावकों के लिए</span></p>
+    <h2><span lang="en">Quick Access</span><span lang="hi">त्वरित पहुँच</span></h2>
+  </div>
+  <div class="qa-grid">
+    <a class="qa-tile" href="calendar.html"><span class="qa-ic"><i data-icon="calendar"></i></span><strong><span lang="en">Academic Calendar</span><span lang="hi">शैक्षणिक कैलेंडर</span></strong><small><span lang="en">Holidays, exams &amp; events</span><span lang="hi">अवकाश, परीक्षा एवं कार्यक्रम</span></small></a>
+    <a class="qa-tile" href="student-corner.html"><span class="qa-ic"><i data-icon="book"></i></span><strong><span lang="en">Student Corner</span><span lang="hi">विद्यार्थी कॉर्नर</span></strong><small><span lang="en">Homework, syllabus, timetable</span><span lang="hi">गृहकार्य, पाठ्यक्रम, समय-सारिणी</span></small></a>
+    <a class="qa-tile" href="notices.html#exams"><span class="qa-ic"><i data-icon="file"></i></span><strong><span lang="en">Exam Date Sheet</span><span lang="hi">परीक्षा कार्यक्रम</span></strong><small><span lang="en">Class-wise exam schedule</span><span lang="hi">कक्षावार परीक्षा कार्यक्रम</span></small></a>
+    <a class="qa-tile" href="fees.html#status"><span class="qa-ic"><i data-icon="users"></i></span><strong><span lang="en">My Fee Status</span><span lang="hi">मेरी शुल्क स्थिति</span></strong><small><span lang="en">Check with Student ID</span><span lang="hi">विद्यार्थी आईडी से देखें</span></small></a>
+    <a class="qa-tile" href="rules.html"><span class="qa-ic"><i data-icon="shield"></i></span><strong><span lang="en">Rules &amp; Uniform</span><span lang="hi">नियम एवं गणवेश</span></strong><small><span lang="en">Timings, uniform, conduct</span><span lang="hi">समय, गणवेश, आचार संहिता</span></small></a>
+    <a class="qa-tile" href="facilities.html"><span class="qa-ic"><i data-icon="flask"></i></span><strong><span lang="en">Facilities</span><span lang="hi">सुविधाएँ</span></strong><small><span lang="en">Labs, library, hostel, transport</span><span lang="hi">प्रयोगशाला, पुस्तकालय, छात्रावास, वाहन</span></small></a>
+    <a class="qa-tile" href="links.html"><span class="qa-ic"><i data-icon="compass"></i></span><strong><span lang="en">Important Links</span><span lang="hi">महत्वपूर्ण लिंक</span></strong><small><span lang="en">UP Board, scholarships, e-books</span><span lang="hi">यूपी बोर्ड, छात्रवृत्ति, ई-पुस्तकें</span></small></a>
+    <a class="qa-tile" href="faq.html"><span class="qa-ic"><i data-icon="bell"></i></span><strong><span lang="en">FAQ</span><span lang="hi">सामान्य प्रश्न</span></strong><small><span lang="en">Answers to common questions</span><span lang="hi">सामान्य प्रश्नों के उत्तर</span></small></a>
+  </div>
+</div></section>
 
 <!-- WELCOME + PRINCIPAL -->
 <section class="section"><div class="container split">
@@ -63,8 +79,8 @@
     <ul class="notice-list" data-render="notices" data-limit="5"></ul>
   </div>
   <div class="panel">
-    <div class="panel-head"><h2><i data-icon="calendar"></i><span lang="en">Upcoming Events</span><span lang="hi">आगामी कार्यक्रम</span></h2><a href="notices.html#events"><span lang="en">View all →</span><span lang="hi">सभी देखें →</span></a></div>
-    <ul class="event-list" data-render="events" data-limit="4"></ul>
+    <div class="panel-head"><h2><i data-icon="calendar"></i><span lang="en">Coming Up at School</span><span lang="hi">विद्यालय में आगामी</span></h2><a href="calendar.html"><span lang="en">Calendar →</span><span lang="hi">कैलेंडर →</span></a></div>
+    <ul class="event-list" data-render="upcoming" data-limit="5"></ul>
   </div>
 </div></section>
 
@@ -128,6 +144,7 @@
 </main>
 <div id="site-footer"></div>
 <script src="assets/js/content.js"></script>
+<script src="assets/js/defaults.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/fees-calc.js"></script>
